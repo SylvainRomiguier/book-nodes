@@ -20,6 +20,25 @@ import {
 } from "./application/books/use-cases.js";
 import { SqliteBookRepository } from "./infrastructure/books/sqlite-book-repository.js";
 import type { BookRepository } from "./domain/books/ports.js";
+import type { MethodDefinition } from "./domain/methods/types.js";
+import type {
+  ArtifactRepository,
+  ScaffoldRepository,
+} from "./domain/methods/ports.js";
+import { loadCatalog } from "./methods/catalog/loader.js";
+import { CATALOG_DIR } from "./config/paths.js";
+import { ScaffoldEngine } from "./domain/methods/scaffold-engine.js";
+import { SqliteScaffoldRepository } from "./infrastructure/methods/sqlite-scaffold-repository.js";
+import { SqliteArtifactRepository } from "./infrastructure/methods/sqlite-artifact-repository.js";
+import { FakeLlmProvider } from "./infrastructure/ai/fake-llm-provider.js";
+import type { LlmProvider } from "./domain/ai/llm-provider.js";
+import {
+  AnswerStep,
+  GetScaffoldState,
+  ListMethods,
+  StartScaffold,
+  SuggestForStep,
+} from "./application/methods/use-cases.js";
 import { runMigrations } from "./infrastructure/persistence/migrate.js";
 import { openDatabase } from "./infrastructure/persistence/database.js";
 import { SqliteInviteRepository } from "./infrastructure/persistence/sqlite-invite-repository.js";
@@ -58,6 +77,16 @@ export interface Container {
   getBook: GetBook;
   updateBook: UpdateBook;
   deleteBook: DeleteBook;
+  catalog: MethodDefinition[];
+  engine: ScaffoldEngine;
+  scaffold: ScaffoldRepository;
+  artifacts: ArtifactRepository;
+  llm: LlmProvider;
+  listMethods: ListMethods;
+  startScaffold: StartScaffold;
+  answerStep: AnswerStep;
+  getScaffoldState: GetScaffoldState;
+  suggestForStep: SuggestForStep;
 }
 
 export function buildContainer(config: ContainerConfig): Container {
@@ -70,6 +99,11 @@ export function buildContainer(config: ContainerConfig): Container {
   const hasher = new Argon2PasswordHasher();
   const tokens = new JwtTokenService(config.jwtSecret);
   const books = new SqliteBookRepository(db);
+  const catalog = loadCatalog(CATALOG_DIR);
+  const engine = new ScaffoldEngine();
+  const scaffoldRepo = new SqliteScaffoldRepository(db);
+  const artifactRepo = new SqliteArtifactRepository(db);
+  const llm: LlmProvider = new FakeLlmProvider();
 
   return {
     db,
@@ -90,5 +124,15 @@ export function buildContainer(config: ContainerConfig): Container {
     getBook: new GetBook(books),
     updateBook: new UpdateBook(books, clock),
     deleteBook: new DeleteBook(books),
+    catalog,
+    engine,
+    scaffold: scaffoldRepo,
+    artifacts: artifactRepo,
+    llm,
+    listMethods: new ListMethods(catalog),
+    startScaffold: new StartScaffold(books, scaffoldRepo, engine, catalog, clock),
+    answerStep: new AnswerStep(scaffoldRepo, artifactRepo, engine, catalog, clock),
+    getScaffoldState: new GetScaffoldState(scaffoldRepo, artifactRepo),
+    suggestForStep: new SuggestForStep(llm, catalog, scaffoldRepo),
   };
 }
