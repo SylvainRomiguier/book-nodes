@@ -48,7 +48,7 @@ to the API; router guard placeholder.
 **Estimated scope:** M
 
 ## Checkpoint A: Skeleton
-- [ ] All Phase 0 verification green; `pnpm dev` runs both servers
+- [x] All Phase 0 verification green; `pnpm dev` runs both servers
 
 ## Phase 1: identity
 
