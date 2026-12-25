@@ -1,0 +1,15 @@
+{
+  "id": "seven-point",
+  "slug": "seven-point",
+  "name": "Seven-Point Story Structure",
+  "description": "Dwight Swain's plot-centric structure: hook, two plot turns, two pinches, a midpoint, and a resolution — plannable in reverse.",
+  "steps": [
+    { "key": "hook", "title": "Hook", "guidance": "The compelling question or premise that pulls the reader in.", "input": { "type": "longform", "required": true }, "produces": "point" },
+    { "key": "plot-turn-1", "title": "Plot Turn 1", "guidance": "The first major change: the protagonist commits or is committed to a new direction.", "input": { "type": "longform", "required": true }, "produces": "point" },
+    { "key": "pinch-1", "title": "Pinch 1", "guidance": "The first pressure point: a reminder of the stakes or antagonist, before the midpoint.", "input": { "type": "longform", "required": true }, "produces": "point" },
+    { "key": "midpoint", "title": "Midpoint", "guidance": "The pivotal reversal: false victory or false defeat that changes the goal.", "input": { "type": "longform", "required": true }, "produces": "point" },
+    { "key": "pinch-2", "title": "Pinch 2", "guidance": "The second pressure point: stakes peak after the midpoint reversal.", "input": { "type": "longform", "required": true }, "produces": "point" },
+    { "key": "plot-turn-2", "title": "Plot Turn 2", "guidance": "The second major change: the protagonist reaches the final push toward the resolution.", "input": { "type": "longform", "required": true }, "produces": "point" },
+    { "key": "resolution", "title": "Resolution", "guidance": "The outcome: how the story's questions are answered and the world is left.", "input": { "type": "longform", "required": true }, "produces": "point" }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "save-the-cat",
+  "slug": "save-the-cat",
+  "name": "Save the Cat",
+  "description": "Blake Snyder's 15-beat story structure: a beat sheet that forces early momentum, a midpoint reversal, and a deliberate ending image.",
+  "steps": [
+    { "key": "opening-image", "title": "Opening Image", "guidance": "The first visual or moment that sets the tone and stakes of your story's world.", "prompt": "Suggest three opening images that establish tone for this story.", "input": { "type": "longform", "required": true }, "produces": "beat", "suggestWithAi": true },
+    { "key": "theme-stated", "title": "Theme Stated", "guidance": "The thing the story is really about, usually spoken early by a minor character.", "prompt": "State the theme of this story in one sentence a mentor character could say.", "input": { "type": "longform", "required": true }, "produces": "beat", "suggestWithAi": true },
+    { "key": "setup", "title": "Set-Up", "guidance": "The hero's ordinary world, their flaws, and everything that needs fixing before the call.", "input": { "type": "longform", "required": true }, "produces": "beat" },
+    { "key": "catalyst", "title": "Catalyst", "guidance": "The inciting incident that knocks the hero's world off its axis.", "input": { "type": "longform", "required": true }, "produces": "beat" },
+    { "key": "debate", "title": "Debate", "guidance": "The hero hesitates: the question that makes the journey necessary and scary.", "input": { "type": "longform", "required": true }, "produces": "beat" },
+    { "key": "break-into-two", "title": "Break into Two", "guidance": "The hero chooses to leave the ordinary world and enter the upside-down world of act two.", "input": { "type": "longform", "required": true }, "produces": "beat" },
+    { "key": "b-story", "title": "B Story", "guidance": "The secondary storyline — usually a relationship — that carries the theme.", "input": { "type": "longform", "required": true }, "produces": "beat" },
+    { "key": "fun-and-games", "title": "Fun and Games", "guidance": "The promise of the premise: the scenes the audience came for.", "input": { "type": "longform", "required": true }, "produces": "beat" },
+    { "key": "midpoint", "title": "Midpoint", "guidance": "The reversal: stakes raise, a false victory or false defeat turns the story's direction.", "input": { "type": "longform", "required": true }, "produces": "beat" },
+    { "key": "bad-guys-close-in", "title": "Bad Guys Close In", "guidance": "External pressure and internal cracks tighten around the hero.", "input": { "type": "longform", "required": true }, "produces": "beat" },
+    { "key": "all-is-lost", "title": "All Is Lost", "guidance": "The opposite of the catalyst: the lowest point, often marked by a false death token.", "input": { "type": "longform", "required": true }, "produces": "beat" },
+    { "key": "dark-night-of-the-soul", "title": "Dark Night of the Soul", "guidance": "The hero mourns, sits in the darkness, and prepares to change.", "input": { "type": "longform", "required": true }, "produces": "beat" },
+    { "key": "break-into-three", "title": "Break into Three", "guidance": "The A and B stories combine; the hero finds the solution and chooses renewal.", "input": { "type": "longform", "required": true }, "produces": "beat" },
+    { "key": "finale", "title": "Finale", "guidance": "The hero proves the change by acting on it: the new world order is established.", "input": { "type": "longform", "required": true }, "produces": "beat" },
+    { "key": "final-image", "title": "Final Image", "guidance": "The closing image that mirrors or inverts the opening image.", "prompt": "Suggest a final image that inverts the opening image.", "input": { "type": "longform", "required": true }, "produces": "beat", "suggestWithAi": true }
+  ]
+}

@@ -143,11 +143,11 @@ transitions); `BookRepository` port (all methods take `userId`); use cases
 `CreateBook`, `ListBooks`, `GetBook`, `UpdateBook`, `DeleteBook`; unit tests.
 
 **Acceptance criteria:**
-- [ ] Unit tests cover invariants and status transitions
-- [ ] Repository port signature enforces userId scoping (compile-time)
+- [x] Unit tests cover invariants and status transitions
+- [x] Repository port signature enforces userId scoping (compile-time)
 
 **Verification:**
-- [ ] `pnpm --filter @book-nodes/api test` green
+- [x] `pnpm --filter @book-nodes/api test` green
 
 **Dependencies:** Checkpoint B
 **Files:** `apps/api/src/domain/books/**`, `apps/api/src/application/books/**`, `apps/api/test/**`
@@ -160,20 +160,20 @@ transitions); `BookRepository` port (all methods take `userId`); use cases
 /api/books/:id` behind auth; cross-user returns 404.
 
 **Acceptance criteria:**
-- [ ] Integration tests: CRUD, persistence across restart (temp file),
+- [x] Integration tests: CRUD, persistence across restart (temp file),
       cross-user 404, zod validation 400s
-- [ ] Migration portable (no SQLite-only constructs)
+- [x] Migration portable (no SQLite-only constructs)
 
 **Verification:**
-- [ ] `pnpm test` green
-- [ ] Manual: create two books as two users; each sees only their own
+- [x] `pnpm test` green
+- [x] Manual: create two books as two users; each sees only their own
 
 **Dependencies:** Task 7
 **Files:** `apps/api/src/infrastructure/books/**`, `apps/api/src/presentation/**`, `apps/api/migrations/002-books.sql`, `apps/api/test/**`
 **Estimated scope:** M
 
 ## Checkpoint C: books
-- [ ] Books CRUD persists; isolation verified
+- [x] Books CRUD persists; isolation verified
 
 ## Phase 3: methods
 

@@ -10,7 +10,7 @@ import type { DatabaseSync } from "node:sqlite";
 export function runMigrations(db: DatabaseSync, dir: string): void {
   const files = readdirSync(dir)
     .filter((name) => name.endsWith(".sql"))
-    .sort();
+    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   for (const file of files) {
     db.exec(readFileSync(join(dir, file), "utf8"));
   }

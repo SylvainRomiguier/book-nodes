@@ -35,6 +35,9 @@ importers:
 
   apps/api:
     dependencies:
+      '@book-nodes/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
       '@node-rs/argon2':
         specifier: ^2.0.0
         version: 2.2.2
