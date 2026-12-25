@@ -10,16 +10,18 @@
     "dev": "pnpm -r --parallel dev",
     "dev:api": "pnpm --filter @book-nodes/api dev",
     "dev:web": "pnpm --filter @book-nodes/web dev",
-    "build": "pnpm -r build",
-    "test": "pnpm -r test",
+    "build": "pnpm --filter @book-nodes/shared build && pnpm -r build",
+    "test": "pnpm --filter @book-nodes/shared build && pnpm -r test",
     "lint": "pnpm -r lint",
-    "typecheck": "pnpm -r typecheck",
+    "typecheck": "pnpm --filter @book-nodes/shared build && pnpm -r typecheck",
     "create-admin": "pnpm --filter @book-nodes/api create-admin"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
     "@types/node": "^24.0.0",
     "eslint": "^9.0.0",
+    "eslint-plugin-vue": "^9.0.0",
+    "vue-eslint-parser": "^9.0.0",
     "typescript": "^5.9.0",
     "typescript-eslint": "^8.0.0",
     "vitest": "^3.0.0"
