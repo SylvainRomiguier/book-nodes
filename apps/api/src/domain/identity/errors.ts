@@ -1,16 +1,5 @@
-export class DomainError extends Error {
-  constructor(message: string, options?: { cause?: unknown }) {
-    super(message, options);
-    this.name = "DomainError";
-  }
-}
-
-export class DomainInvariantError extends DomainError {
-  constructor(message: string) {
-    super(message);
-    this.name = "DomainInvariantError";
-  }
-}
+import { DomainError } from "../errors.js";
+export { DomainError, DomainInvariantError, NotFoundError } from "../errors.js";
 
 export class InvalidCredentialsError extends DomainError {
   constructor() {
@@ -65,12 +54,5 @@ export class AlreadyBootstrappedError extends DomainError {
   constructor() {
     super("An instance has already been bootstrapped");
     this.name = "AlreadyBootstrappedError";
-  }
-}
-
-export class NotFoundError extends DomainError {
-  constructor(what: string) {
-    super(`${what} not found`);
-    this.name = "NotFoundError";
   }
 }

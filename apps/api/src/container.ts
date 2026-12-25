@@ -11,6 +11,15 @@ import { AuthenticateUser } from "./application/identity/authenticate-user.js";
 import { BootstrapAdmin } from "./application/identity/bootstrap-admin.js";
 import { CreateInvite } from "./application/identity/create-invite.js";
 import { DeactivateUser, ListUsers } from "./application/identity/admin-users.js";
+import {
+  CreateBook,
+  DeleteBook,
+  GetBook,
+  ListBooks,
+  UpdateBook,
+} from "./application/books/use-cases.js";
+import { SqliteBookRepository } from "./infrastructure/books/sqlite-book-repository.js";
+import type { BookRepository } from "./domain/books/ports.js";
 import { runMigrations } from "./infrastructure/persistence/migrate.js";
 import { openDatabase } from "./infrastructure/persistence/database.js";
 import { SqliteInviteRepository } from "./infrastructure/persistence/sqlite-invite-repository.js";
@@ -43,6 +52,12 @@ export interface Container {
   authenticateUser: AuthenticateUser;
   listUsers: ListUsers;
   deactivateUser: DeactivateUser;
+  books: BookRepository;
+  createBook: CreateBook;
+  listBooks: ListBooks;
+  getBook: GetBook;
+  updateBook: UpdateBook;
+  deleteBook: DeleteBook;
 }
 
 export function buildContainer(config: ContainerConfig): Container {
@@ -54,6 +69,7 @@ export function buildContainer(config: ContainerConfig): Container {
   const invites = new SqliteInviteRepository(db);
   const hasher = new Argon2PasswordHasher();
   const tokens = new JwtTokenService(config.jwtSecret);
+  const books = new SqliteBookRepository(db);
 
   return {
     db,
@@ -68,5 +84,11 @@ export function buildContainer(config: ContainerConfig): Container {
     authenticateUser: new AuthenticateUser(users, hasher, tokens),
     listUsers: new ListUsers(users),
     deactivateUser: new DeactivateUser(users),
+    books,
+    createBook: new CreateBook(books, clock),
+    listBooks: new ListBooks(books),
+    getBook: new GetBook(books),
+    updateBook: new UpdateBook(books, clock),
+    deleteBook: new DeleteBook(books),
   };
 }

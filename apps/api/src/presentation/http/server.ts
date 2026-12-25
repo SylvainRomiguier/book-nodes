@@ -4,6 +4,7 @@ import type { Session } from "../../domain/identity/ports.js";
 import { registerErrorHandler } from "./error-handler.js";
 import { authRoutes } from "./routes/auth.routes.js";
 import { adminRoutes } from "./routes/admin.routes.js";
+import { booksRoutes } from "./routes/books.routes.js";
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -25,6 +26,7 @@ export function buildServer(container: Container): FastifyInstance {
 
   authRoutes(app, container);
   adminRoutes(app, container);
+  booksRoutes(app, container);
 
   return app;
 }
