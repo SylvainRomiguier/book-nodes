@@ -6,6 +6,7 @@ export interface InviteTokenInit {
   userId: UserId;
   tokenHash: string;
   expiresAt: string;
+  usedAt?: string | null;
 }
 
 /**
@@ -25,7 +26,12 @@ export class InviteToken {
     this.userId = init.userId;
     this.tokenHash = init.tokenHash;
     this.expiresAt = init.expiresAt;
-    this.#usedAt = null;
+    this.#usedAt = init.usedAt ?? null;
+  }
+
+  /** Rehydrates a consumed token from persistence (repositories only). */
+  restoreUsedAt(usedAt: string): void {
+    this.#usedAt = usedAt;
   }
 
   get usedAt(): string | null {

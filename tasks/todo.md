@@ -97,14 +97,14 @@ env, fail-fast in production), SQLite user + invite repositories, migration
 `001-init.sql` (portable SQL).
 
 **Acceptance criteria:**
-- [ ] Integration tests against a temp SQLite file: save/find users, invite
+- [x] Integration tests against a temp SQLite file: save/find users, invite
       create/findValid/consume, expiry boundary
-- [ ] Migration SQL contains no SQLite-only constructs (reviewed)
-- [ ] Boot fails fast when the JWT secret is missing in production mode
+- [x] Migration SQL contains no SQLite-only constructs (reviewed)
+- [x] Boot fails fast when the JWT secret is missing in production mode
 
 **Verification:**
-- [ ] `pnpm --filter @book-nodes/api test` green
-- [ ] Manual: boot with and without `JWT_SECRET` in production mode
+- [x] `pnpm --filter @book-nodes/api test` green
+- [x] Manual: boot with and without `JWT_SECRET` in production mode
 
 **Dependencies:** Task 4
 **Files:** `apps/api/src/infrastructure/identity/**`, `apps/api/migrations/001-init.sql`, `apps/api/test/**`
@@ -119,20 +119,20 @@ env, fail-fast in production), SQLite user + invite repositories, migration
 (password via prompt).
 
 **Acceptance criteria:**
-- [ ] HTTP tests: login → 200 + token; bad token → 401; non-admin on admin
+- [x] HTTP tests: login → 200 + token; bad token → 401; non-admin on admin
       route → 403; invite → accept → login works; no registration route (404)
-- [ ] `pnpm create-admin` creates the first admin interactively
+- [x] `pnpm create-admin` creates the first admin interactively
 
 **Verification:**
-- [ ] `pnpm test` green
-- [ ] Manual: create-admin → invite → accept → login via curl
+- [x] `pnpm test` green
+- [x] Manual: create-admin → invite → accept → login via curl
 
 **Dependencies:** Task 5
 **Files:** `apps/api/src/presentation/**`, `apps/api/src/config/**`, `apps/api/test/**`, root script
 **Estimated scope:** M
 
 ## Checkpoint B: identity
-- [ ] Invite → accept → login → admin flow green; isolation test present
+- [x] Invite → accept → login → admin flow green; isolation test present
 
 ## Phase 2: books
 

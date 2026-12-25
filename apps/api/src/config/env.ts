@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { z } from "zod";
 
 const envSchema = z.object({
@@ -7,6 +8,7 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3000),
   HOST: z.string().default("0.0.0.0"),
   DATABASE_PATH: z.string().default("./data/book-nodes.db"),
+  JWT_SECRET: z.string().min(16).optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -22,6 +24,9 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
       .join("\n");
     throw new Error(`Invalid environment configuration:\n${issues}`);
   }
+  if (parsed.data.NODE_ENV === "production" && parsed.data.JWT_SECRET === undefined) {
+    throw new Error("JWT_SECRET is required when NODE_ENV=production");
+  }
   cached = parsed.data;
   return cached;
 }
@@ -30,4 +35,17 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
 export function env(): Env {
   if (!cached) throw new Error("env() called before loadEnv()");
   return cached;
+}
+
+/**
+ * JWT secret resolution: explicit secret wins; production requires one
+ * (enforced in loadEnv); development falls back to a per-boot random secret
+ * (tokens simply invalidate on restart, which is fine locally).
+ */
+export function resolveJwtSecret(config: Env): string {
+  if (config.JWT_SECRET !== undefined) return config.JWT_SECRET;
+  if (config.NODE_ENV === "production") {
+    throw new Error("JWT_SECRET is required when NODE_ENV=production");
+  }
+  return randomBytes(32).toString("hex");
 }
