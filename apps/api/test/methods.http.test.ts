@@ -45,6 +45,14 @@ describe("methods + scaffold HTTP surface", () => {
     expect(list.statusCode).toBe(200);
     const methods = (await list.json()).methods;
     expect(methods).toHaveLength(5);
+    // The web wizard renders steps from this list; it must match
+    // methodsResponseSchema (full definitions, not a summary).
+    for (const m of methods) {
+      expect(m).toHaveProperty("id");
+      expect(m).toHaveProperty("slug");
+      expect(Array.isArray(m.steps)).toBe(true);
+      expect(m.steps.length).toBeGreaterThan(0);
+    }
 
     const one = await app.inject({ method: "GET", url: "/api/methods/save-the-cat", headers });
     expect((await one.json()).method.steps).toHaveLength(15);

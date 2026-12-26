@@ -13,16 +13,9 @@ export function methodsRoutes(app: FastifyInstance, container: Container): void 
   const auth = { preHandler: [authenticate] };
 
   app.get("/api/methods", auth, async () => {
-    const methods = container.listMethods.execute();
-    return {
-      methods: methods.map((m) => ({
-        id: m.id,
-        slug: m.slug,
-        name: m.name,
-        description: m.description,
-        stepCount: m.steps.length,
-      })),
-    };
+    // Full definitions: the web wizard renders steps from this list
+    // (methodsResponseSchema requires `steps` on every method).
+    return { methods: container.listMethods.execute() };
   });
 
   app.get<{ Params: { slug: string } }>("/api/methods/:slug", auth, async (req) => {
