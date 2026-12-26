@@ -177,7 +177,7 @@ transitions); `BookRepository` port (all methods take `userId`); use cases
 
 ## Phase 3: methods
 
-## Task 9: method catalog fixtures + loader
+## Task 9: [DONE] method catalog fixtures + loader
 
 **Description:** `MethodDefinition`/`MethodStep` types (in `packages/shared`
 or domain — decide in task, prefer shared for web reuse); five JSON fixtures
@@ -195,7 +195,7 @@ that validates fixtures against the schema at boot.
 **Files:** `apps/api/src/methods/catalog/*.json`, `apps/api/src/domain/methods/**` or `packages/shared/src/**`, tests
 **Estimated scope:** M
 
-## Task 10: ScaffoldEngine + contract test
+## Task 10: [DONE] ScaffoldEngine + contract test
 
 **Description:** Method-agnostic engine: `startSession`, `answer` (validate
 against step input spec, advance, produce artifacts). Contract test runs the
@@ -215,7 +215,7 @@ artifact count/kinds.
 **Files:** `apps/api/src/domain/methods/**`, `apps/api/test/**`
 **Estimated scope:** M
 
-## Task 11: scaffold HTTP surface + AI suggestion
+## Task 11: [DONE] scaffold HTTP surface + AI suggestion
 
 **Description:** Routes `GET /api/methods`, `GET /api/methods/:slug`,
 `GET/POST /api/books/:bookId/scaffold`, `POST
@@ -236,7 +236,7 @@ provider until task 15). Sessions scoped per user.
 **Estimated scope:** M
 
 ## Checkpoint D: methods
-- [ ] Scaffold flows green for all methods; contract test stable
+- [x] Scaffold flows green for all methods; contract test stable
 
 ## Phase 4: binder
 
