@@ -39,6 +39,17 @@ import {
   StartScaffold,
   SuggestForStep,
 } from "./application/methods/use-cases.js";
+import {
+  CreateBinderItem,
+  DeleteBinderItem,
+  ListBinderTree,
+  MoveBinderItem,
+  ReorderBinderItems,
+  UpdateBinderItem,
+} from "./application/binder/use-cases.js";
+import { RunTextAction } from "./application/binder/ai-actions.js";
+import { SqliteBinderRepository } from "./infrastructure/binder/sqlite-binder-repository.js";
+import type { BinderRepository } from "./domain/binder/ports.js";
 import { runMigrations } from "./infrastructure/persistence/migrate.js";
 import { openDatabase } from "./infrastructure/persistence/database.js";
 import { SqliteInviteRepository } from "./infrastructure/persistence/sqlite-invite-repository.js";
@@ -52,6 +63,8 @@ export interface ContainerConfig {
   jwtSecret: string;
   migrationsDir: string;
   clock?: Clock;
+  /** Override for tests; defaults to the fake provider. */
+  llm?: LlmProvider;
 }
 
 /**
@@ -87,6 +100,14 @@ export interface Container {
   answerStep: AnswerStep;
   getScaffoldState: GetScaffoldState;
   suggestForStep: SuggestForStep;
+  binder: BinderRepository;
+  listBinderTree: ListBinderTree;
+  createBinderItem: CreateBinderItem;
+  updateBinderItem: UpdateBinderItem;
+  moveBinderItem: MoveBinderItem;
+  reorderBinderItems: ReorderBinderItems;
+  deleteBinderItem: DeleteBinderItem;
+  runTextAction: RunTextAction;
 }
 
 export function buildContainer(config: ContainerConfig): Container {
@@ -103,7 +124,8 @@ export function buildContainer(config: ContainerConfig): Container {
   const engine = new ScaffoldEngine();
   const scaffoldRepo = new SqliteScaffoldRepository(db);
   const artifactRepo = new SqliteArtifactRepository(db);
-  const llm: LlmProvider = new FakeLlmProvider();
+  const llm: LlmProvider = config.llm ?? new FakeLlmProvider();
+  const binder = new SqliteBinderRepository(db);
 
   return {
     db,
@@ -134,5 +156,13 @@ export function buildContainer(config: ContainerConfig): Container {
     answerStep: new AnswerStep(scaffoldRepo, artifactRepo, engine, catalog, clock),
     getScaffoldState: new GetScaffoldState(scaffoldRepo, artifactRepo),
     suggestForStep: new SuggestForStep(llm, catalog, scaffoldRepo),
+    binder,
+    listBinderTree: new ListBinderTree(binder),
+    createBinderItem: new CreateBinderItem(binder, clock),
+    updateBinderItem: new UpdateBinderItem(binder, clock),
+    moveBinderItem: new MoveBinderItem(binder, clock),
+    reorderBinderItems: new ReorderBinderItems(binder, clock),
+    deleteBinderItem: new DeleteBinderItem(binder),
+    runTextAction: new RunTextAction(llm, binder),
   };
 }

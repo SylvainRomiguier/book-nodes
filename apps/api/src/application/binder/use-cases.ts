@@ -75,10 +75,14 @@ export class MoveBinderItem {
   ) {}
 
   async execute(input: { userId: string; itemId: string; newParentId: string | null }): Promise<BinderItem> {
-    const moved = await this.binder.findById(input.userId, input.itemId);
-    if (moved === null) throw new BinderItemNotFoundError();
+    const found = await this.binder.findById(input.userId, input.itemId);
+    if (found === null) throw new BinderItemNotFoundError();
 
-    const items = await this.binder.listByBook(input.userId, moved.bookId);
+    // Operate on the instance held by the list so saves cannot overwrite it.
+    const items = await this.binder.listByBook(input.userId, found.bookId);
+    const moved = items.find((candidate) => candidate.id === input.itemId);
+    if (moved === undefined) throw new BinderItemNotFoundError();
+
     assertNoCycle(items, input.itemId, input.newParentId);
 
     const oldParentId = moved.parentId;

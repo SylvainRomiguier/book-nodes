@@ -6,6 +6,7 @@ import { authRoutes } from "./routes/auth.routes.js";
 import { adminRoutes } from "./routes/admin.routes.js";
 import { booksRoutes } from "./routes/books.routes.js";
 import { methodsRoutes } from "./routes/methods.routes.js";
+import { binderRoutes } from "./routes/binder.routes.js";
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -29,6 +30,7 @@ export function buildServer(container: Container): FastifyInstance {
   adminRoutes(app, container);
   booksRoutes(app, container);
   methodsRoutes(app, container);
+  binderRoutes(app, container);
 
   return app;
 }
