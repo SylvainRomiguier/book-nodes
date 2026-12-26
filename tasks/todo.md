@@ -240,7 +240,7 @@ provider until task 15). Sessions scoped per user.
 
 ## Phase 4: binder
 
-## Task 12: binder domain
+## Task 12: [DONE] binder domain
 
 **Description:** `BinderItem` entity + tree rules: cycle prevention on move,
 dense sibling ordering, cascade delete semantics, `sourceArtifactId` loose
@@ -256,7 +256,7 @@ reference. Unit tests.
 **Files:** `apps/api/src/domain/binder/**`, tests
 **Estimated scope:** M
 
-## Task 13: binder repository + HTTP
+## Task 13: [DONE] binder repository + HTTP
 
 **Description:** `SqliteBinderRepository`, migration `003-binder.sql`, routes
 for tree fetch, item create/rename/move/reorder/delete (explicit cascade
@@ -273,7 +273,7 @@ flag), content update. Cross-user 404.
 **Files:** `apps/api/src/infrastructure/binder/**`, `apps/api/src/presentation/**`, `apps/api/migrations/003-binder.sql`, tests
 **Estimated scope:** M
 
-## Task 14: AI text-action endpoint
+## Task 14: [DONE] AI text-action endpoint
 
 **Description:** `POST /api/binder/items/:id/ai` with actions
 generate/continue/rewrite/critique over user-selected text, via the
@@ -293,7 +293,7 @@ never auto-written.
 **Estimated scope:** S
 
 ## Checkpoint E: binder
-- [ ] Tree + AI actions green
+- [x] Tree + AI actions green
 
 ## Phase 5: ai-assist (real adapter)
 

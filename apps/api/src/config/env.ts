@@ -9,6 +9,10 @@ const envSchema = z.object({
   HOST: z.string().default("0.0.0.0"),
   DATABASE_PATH: z.string().default("./data/book-nodes.db"),
   JWT_SECRET: z.string().min(16).optional(),
+  AI_BASE_URL: z.string().default("http://127.0.0.1:1234/v1"),
+  AI_MODEL: z.string().default("local-model"),
+  AI_API_KEY: z.string().optional(),
+  AI_TIMEOUT_MS: z.coerce.number().int().positive().default(60000),
 });
 
 export type Env = z.infer<typeof envSchema>;
