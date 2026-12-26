@@ -166,7 +166,10 @@ Gotchas learned the hard way:
   command; agents cannot run it. Drive port 9222 directly as above; the human
   runs `/chrome-start` when they want the `chrome_inspect` tool themselves.
 - `pkill -f "tsx watch"` kills your own shell when the pattern appears in your
-  command line; use `pkill -f "tsx[ ]watch"`.
+  command line; use `pkill -f "tsx[ ]watch"`. Note the tsx watcher's process
+  cmdline is `.../tsx/dist/cli.mjs watch ...`; kill leftovers with
+  `pkill -f "cli[.]mjs watch"` — several orphaned watchers can fight over port
+  3000 and make every token look stale (401s that never heal).
 - pi-lens reports transient TS syntax 🔴 on freshly edited `.vue` files (the LSP
   parses them as TypeScript until it catches up). Trust `pnpm typecheck` and
   `pnpm lint` (0 errors required; Vue template warnings are the tolerated bar).

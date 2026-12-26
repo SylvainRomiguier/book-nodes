@@ -32,7 +32,14 @@ export function methodsRoutes(app: FastifyInstance, container: Container): void 
     return {
       session: state.session,
       answers: state.answers,
-      artifacts: state.artifacts,
+      // Presentation translation: the domain Artifact carries `payload`, the
+      // shared DTO contract (packages/shared) exposes it as `value`.
+      artifacts: state.artifacts.map((a) => ({
+        id: a.id,
+        methodStepKey: a.methodStepKey,
+        value: a.payload,
+        kind: a.kind,
+      })),
     };
   });
 

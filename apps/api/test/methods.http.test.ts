@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { scaffoldStateResponseSchema } from "@book-nodes/shared";
 import { buildServer } from "../src/presentation/http/server.js";
 import { buildContainer, type Container } from "../src/container.js";
 import { MIGRATIONS_DIR } from "../src/config/paths.js";
@@ -155,6 +156,54 @@ describe("methods + scaffold HTTP surface", () => {
       payload: { stepKey: "setup" },
     });
     expect(unsupported.statusCode).toBe(400);
+    await app.close();
+  });
+
+  it("GET scaffold state satisfies the shared DTO contract when artifacts exist", async () => {
+    const { app, container } = makeServer();
+    const token = await adminToken(container);
+    const headers = { authorization: `Bearer ${token}` };
+
+    const book = await app.inject({
+      method: "POST",
+      url: "/api/books",
+      headers,
+      payload: { title: "Contract" },
+    });
+    const { id: bookId } = (await book.json()).book;
+
+    const methods = await app.inject({ method: "GET", url: "/api/methods", headers });
+    const stc = (await methods.json()).methods.find(
+      (m: { slug: string }) => m.slug === "save-the-cat",
+    );
+    const producingStep = stc.steps.find(
+      (s: { key: string; produces?: unknown }) => s.produces !== undefined,
+    );
+    expect(producingStep).toBeDefined();
+
+    await app.inject({
+      method: "POST",
+      url: `/api/books/${bookId}/scaffold`,
+      headers,
+      payload: { methodSlug: "save-the-cat" },
+    });
+    const answered = await app.inject({
+      method: "POST",
+      url: `/api/books/${bookId}/scaffold/answer`,
+      headers,
+      payload: { stepKey: producingStep.key, value: "some value" },
+    });
+    expect(answered.statusCode).toBe(200);
+
+    const state = await app.inject({
+      method: "GET",
+      url: `/api/books/${bookId}/scaffold`,
+      headers,
+    });
+    expect(state.statusCode).toBe(200);
+    // The web client parses this body with scaffoldStateResponseSchema; the
+    // route must translate domain artifacts into the DTO contract (`value`).
+    expect(scaffoldStateResponseSchema.safeParse(await state.json()).success).toBe(true);
     await app.close();
   });
 });
