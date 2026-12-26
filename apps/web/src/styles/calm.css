@@ -1,0 +1,279 @@
+/* ── Calm design system ────────────────────────────────────────────────
+   Tokens + base element styles + shared component classes, derived from
+   the calm-ui-ux design guide: warm cream base, deep sage green primary,
+   soft elevation, generous radii (4–24px), pill controls.
+   Presentation only — no business rules live here. */
+
+:root {
+  /* Color — foundations */
+  --bn-bg: #f1eee4; /* base layer: warm cream */
+  --bn-surface: #faf7ef; /* raised layer: cards, panels */
+  --bn-inset: #ece7da; /* inset / pressed layer */
+  --bn-text: #2b332d;
+  --bn-text-muted: #78817a;
+
+  /* Color — brand & accents */
+  --bn-primary: #2f6b52;
+  --bn-primary-strong: #265a43;
+  --bn-primary-soft: #dbe7d9;
+  --bn-sage: #a9c6b1;
+  --bn-sage-light: #d9e6da;
+  --bn-cream: #f3ead6;
+  --bn-peach: #f6ddc8;
+  --bn-rose: #f5d8d6;
+
+  /* Color — status */
+  --bn-danger: #bc4f3a;
+  --bn-danger-soft: #f6e3dd;
+  --bn-warning: #a97a2f;
+  --bn-warning-soft: #f7ecd3;
+  --bn-success: #2f6b52;
+  --bn-success-soft: #dbe7d9;
+
+  /* Color — lines */
+  --bn-border: #e3ddcd;
+  --bn-border-strong: #d3ccb9;
+
+  /* Radius scale */
+  --bn-radius-xs: 4px;
+  --bn-radius-sm: 8px;
+  --bn-radius-md: 12px;
+  --bn-radius-lg: 16px;
+  --bn-radius-xl: 24px;
+  --bn-radius-pill: 999px;
+
+  /* Elevation levels */
+  --bn-shadow-1: 0 1px 2px rgba(66, 60, 44, 0.08);
+  --bn-shadow-2:
+    0 1px 2px rgba(66, 60, 44, 0.06), 0 4px 14px rgba(66, 60, 44, 0.08);
+  --bn-shadow-3:
+    0 2px 4px rgba(66, 60, 44, 0.06), 0 14px 36px rgba(66, 60, 44, 0.1);
+  --bn-shadow-inset: inset 0 1px 3px rgba(66, 60, 44, 0.1);
+
+  /* Type */
+  --bn-font:
+    "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial,
+    sans-serif;
+}
+
+/* ── Base elements ─────────────────────────────────────────────────── */
+
+html {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background: var(--bn-bg);
+  color: var(--bn-text);
+  font-family: var(--bn-font);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  margin: 0 0 1rem;
+}
+
+h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 0 0 0.5rem;
+}
+
+h3,
+h4 {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+}
+
+a {
+  color: var(--bn-primary);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+/* ── Buttons ────────────────────────────────────────────────────────── */
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.125rem;
+  border-radius: var(--bn-radius-pill);
+  border: 1px solid var(--bn-border-strong);
+  background: var(--bn-surface);
+  color: var(--bn-text);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.05s ease;
+}
+
+button:hover:not(:disabled) {
+  background: var(--bn-inset);
+  box-shadow: var(--bn-shadow-1);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+button:disabled {
+  background: var(--bn-inset);
+  border-color: transparent;
+  color: var(--bn-text-muted);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Primary — solid deep green, like the guide's Primary button */
+button.btn-primary,
+input[type="submit"].btn-primary {
+  background: var(--bn-primary);
+  border-color: var(--bn-primary);
+  color: #fdfcf8;
+}
+button.btn-primary:hover:not(:disabled) {
+  background: var(--bn-primary-strong);
+  border-color: var(--bn-primary-strong);
+}
+
+/* Ghost — borderless, for low-emphasis actions (sign out, delete) */
+button.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--bn-text-muted);
+}
+button.btn-ghost:hover:not(:disabled) {
+  background: var(--bn-inset);
+  color: var(--bn-text);
+  box-shadow: none;
+}
+
+/* Danger ghost — delete affordances */
+button.btn-danger {
+  background: transparent;
+  border-color: transparent;
+  color: var(--bn-danger);
+}
+button.btn-danger:hover:not(:disabled) {
+  background: var(--bn-danger-soft);
+  color: var(--bn-danger);
+  box-shadow: none;
+}
+
+/* ── Form controls ─────────────────────────────────────────────────── */
+
+input,
+select,
+textarea {
+  font: inherit;
+  color: var(--bn-text);
+  background: var(--bn-surface);
+  border: 1px solid var(--bn-border-strong);
+  border-radius: var(--bn-radius-md);
+  padding: 0.5rem 0.875rem;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--bn-text-muted);
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible {
+  outline: none;
+  border-color: var(--bn-primary);
+  box-shadow: 0 0 0 3px var(--bn-primary-soft);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--bn-primary);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--bn-text-muted);
+}
+
+/* ── Shared pieces ─────────────────────────────────────────────────── */
+
+.card {
+  background: var(--bn-surface);
+  border: 1px solid var(--bn-border);
+  border-radius: var(--bn-radius-xl);
+  box-shadow: var(--bn-shadow-2);
+}
+
+.error {
+  margin: 0;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--bn-danger);
+  border-radius: var(--bn-radius-md);
+  background: var(--bn-danger-soft);
+  color: var(--bn-danger);
+  font-size: 0.875rem;
+}
+
+.success {
+  margin: 0;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--bn-primary);
+  border-radius: var(--bn-radius-md);
+  background: var(--bn-success-soft);
+  color: var(--bn-primary-strong);
+  font-size: 0.875rem;
+}
+
+.muted {
+  color: var(--bn-text-muted);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.625rem;
+  border-radius: var(--bn-radius-pill);
+  background: var(--bn-primary-soft);
+  color: var(--bn-primary-strong);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.badge.cream {
+  background: var(--bn-cream);
+  color: var(--bn-warning);
+}
+.badge.peach {
+  background: var(--bn-peach);
+  color: var(--bn-danger);
+}

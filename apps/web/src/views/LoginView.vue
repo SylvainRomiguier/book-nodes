@@ -30,7 +30,10 @@ async function submit(): Promise<void> {
 
 <template>
   <main class="page">
-    <h1>book-nodes</h1>
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <h1>book-nodes</h1>
+    </div>
     <form class="card" @submit.prevent="submit">
       <h2>Sign in</h2>
       <label>
@@ -42,7 +45,7 @@ async function submit(): Promise<void> {
         <input v-model="password" type="password" required autocomplete="current-password" />
       </label>
       <p v-if="error" class="error" role="alert">{{ error }}</p>
-      <button type="submit" :disabled="busy">Sign in</button>
+      <button type="submit" class="btn-primary" :disabled="busy">Sign in</button>
     </form>
   </main>
 </template>
@@ -53,21 +56,25 @@ async function submit(): Promise<void> {
   margin: 4rem auto;
   padding: 0 1rem;
 }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.logo {
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--bn-radius-sm);
+  background: var(--bn-primary);
+  box-shadow:
+    inset -0.375rem -0.375rem 0 var(--bn-sage),
+    var(--bn-shadow-1);
+}
 .card {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  padding: 1.5rem;
-  border: 1px solid #444;
-  border-radius: 8px;
-}
-label {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-.error {
-  color: #c0392b;
-  margin: 0;
+  gap: 0.875rem;
+  padding: 2rem;
 }
 </style>

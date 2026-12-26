@@ -32,12 +32,12 @@ onMounted(async () => {
         <RouterLink to="/books">← Books</RouterLink>
         <strong v-if="book">{{ book.title }}</strong>
       </header>
-      <nav>
+      <nav class="tabs" aria-label="Book sections">
         <RouterLink :to="`/books/${route.params.bookId}/scaffold`">Structure</RouterLink>
         <RouterLink :to="`/books/${route.params.bookId}/manuscript`">Manuscript</RouterLink>
       </nav>
       <BinderTree />
-      <button type="button" class="link" @click="auth.logout(); router.push('/login')">Sign out</button>
+      <button type="button" class="btn-ghost signout" @click="auth.logout(); router.push('/login')">Sign out</button>
     </aside>
     <section class="content">
       <p v-if="error" class="error" role="alert">{{ error }}</p>
@@ -53,33 +53,60 @@ onMounted(async () => {
   min-height: 100vh;
 }
 .sidebar {
-  border-right: 1px solid #444;
-  padding: 1rem;
+  background: var(--bn-surface);
+  border-right: 1px solid var(--bn-border);
+  padding: 1.25rem 1rem;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 1rem;
 }
 .sidebar header {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
 }
-.sidebar nav {
+.sidebar header a {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.sidebar header strong {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+/* Pill tabs, like the design guide's TABS control */
+.tabs {
   display: flex;
-  gap: 0.75rem;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: var(--bn-inset);
+  border-radius: var(--bn-radius-pill);
+  box-shadow: var(--bn-shadow-inset);
+}
+.tabs a {
+  flex: 1;
+  text-align: center;
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--bn-radius-pill);
+  color: var(--bn-text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+.tabs a:hover {
+  color: var(--bn-text);
+  text-decoration: none;
+}
+.tabs a.router-link-active {
+  background: var(--bn-primary);
+  color: #fdfcf8;
 }
 .content {
-  padding: 1.5rem;
+  padding: 2rem;
 }
-.error {
-  color: #c0392b;
-}
-.link {
-  background: none;
-  border: none;
-  color: inherit;
-  text-decoration: underline;
-  cursor: pointer;
+.signout {
+  margin-top: auto;
   align-self: flex-start;
 }
 </style>

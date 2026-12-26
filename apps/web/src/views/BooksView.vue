@@ -54,33 +54,36 @@ onMounted(load);
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <form class="row" @submit.prevent="create">
       <input v-model="newTitle" placeholder="New book title" aria-label="New book title" />
-      <button type="submit">Create</button>
+      <button type="submit" class="btn-primary">Create</button>
     </form>
     <ul class="list">
-      <li v-for="book in books" :key="book.id">
-        <RouterLink :to="`/books/${book.id}/manuscript`">{{ book.title }}</RouterLink>
-        <button type="button" @click="remove(book)">Delete</button>
+      <li v-for="book in books" :key="book.id" class="list-item">
+        <RouterLink class="book-title" :to="`/books/${book.id}/manuscript`">{{ book.title }}</RouterLink>
+        <button type="button" class="btn-danger" @click="remove(book)">Delete</button>
       </li>
     </ul>
-    <p v-if="books.length === 0" class="muted">No books yet.</p>
+    <div v-if="books.length === 0" class="empty">
+      <p class="muted">No books yet — create your first one above.</p>
+    </div>
   </main>
 </template>
 
 <style scoped>
 .page {
   max-width: 40rem;
-  margin: 2rem auto;
+  margin: 2.5rem auto;
   padding: 0 1rem;
 }
 header {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
+  margin-bottom: 1.25rem;
 }
 .row {
   display: flex;
   gap: 0.5rem;
-  margin: 1rem 0;
+  margin: 0 0 1.25rem;
 }
 .row input {
   flex: 1;
@@ -88,29 +91,32 @@ header {
 .list {
   list-style: none;
   padding: 0;
+  margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.625rem;
 }
-.list li {
+.list-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border: 1px solid #444;
-  border-radius: 6px;
-  padding: 0.5rem 0.75rem;
+  background: var(--bn-surface);
+  border: 1px solid var(--bn-border);
+  border-radius: var(--bn-radius-lg);
+  padding: 0.75rem 1rem;
+  box-shadow: var(--bn-shadow-1);
+  transition: box-shadow 0.15s ease;
 }
-.error {
-  color: #c0392b;
+.list-item:hover {
+  box-shadow: var(--bn-shadow-2);
 }
-.muted {
-  color: #888;
+.book-title {
+  font-weight: 600;
 }
-.link {
-  background: none;
-  border: none;
-  color: inherit;
-  text-decoration: underline;
-  cursor: pointer;
+.empty {
+  padding: 2rem;
+  text-align: center;
+  border: 1px dashed var(--bn-border-strong);
+  border-radius: var(--bn-radius-xl);
 }
 </style>

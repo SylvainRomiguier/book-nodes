@@ -41,17 +41,22 @@ function acceptCandidate(candidate: string): void {
     <div class="grid">
       <ul class="doc-list">
         <li v-for="doc in documents" :key="doc.id">
-          <button type="button" :class="{ active: doc.id === selectedId }" @click="select(doc)">
+          <button
+            type="button"
+            class="doc-button"
+            :class="{ active: doc.id === selectedId }"
+            @click="select(doc)"
+          >
             {{ doc.title }}
           </button>
         </li>
-        <li v-if="documents.length === 0" class="muted">No documents yet — add one in the tree.</li>
+        <li v-if="documents.length === 0" class="muted empty-note">No documents yet — add one in the tree.</li>
       </ul>
 
       <div v-if="selected" class="pane">
         <textarea v-model="draft" rows="20" :aria-label="`Content of ${selected.title}`" />
         <div class="actions">
-          <button type="button" :disabled="draft === (selected.content ?? '')" @click="save">Save</button>
+          <button type="button" class="btn-primary" :disabled="draft === (selected.content ?? '')" @click="save">Save</button>
           <span v-if="saveError" class="error" role="alert">{{ saveError }}</span>
         </div>
         <AiPanel :item-id="selected.id" @candidate="acceptCandidate" />
@@ -64,9 +69,9 @@ function acceptCandidate(candidate: string): void {
 <style scoped>
 .grid {
   display: grid;
-  grid-template-columns: 12rem 1fr;
-  gap: 1rem;
-  max-width: 60rem;
+  grid-template-columns: 14rem 1fr;
+  gap: 1.25rem;
+  max-width: 64rem;
 }
 .doc-list {
   list-style: none;
@@ -74,33 +79,40 @@ function acceptCandidate(candidate: string): void {
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.375rem;
 }
-.doc-list button {
+.doc-button {
   width: 100%;
   text-align: left;
+  border-color: transparent;
+  background: transparent;
+  border-radius: var(--bn-radius-md);
+  padding: 0.5rem 0.75rem;
 }
-.doc-list button.active {
-  outline: 2px solid #666;
+.doc-button.active {
+  background: var(--bn-primary-soft);
+  border-color: var(--bn-sage);
+  color: var(--bn-primary-strong);
+  font-weight: 600;
+}
+.empty-note {
+  padding: 0.5rem 0.75rem;
 }
 .pane {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.75rem;
 }
-textarea {
+.pane textarea {
   width: 100%;
-  font-family: inherit;
+  background: var(--bn-surface);
+  border-radius: var(--bn-radius-lg);
+  box-shadow: var(--bn-shadow-inset);
+  resize: vertical;
 }
 .actions {
   display: flex;
   gap: 0.5rem;
   align-items: center;
-}
-.error {
-  color: #c0392b;
-}
-.muted {
-  color: #888;
 }
 </style>

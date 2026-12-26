@@ -93,7 +93,14 @@ export type ScaffoldSessionDto = z.infer<typeof scaffoldSessionSchema>;
 export const scaffoldStateResponseSchema = z.object({
   session: scaffoldSessionSchema.nullish(),
   answers: z.array(stepAnswerSchema),
-  artifacts: z.array(z.object({ id: z.string(), methodStepKey: z.string(), value: z.unknown() })),
+  artifacts: z.array(
+    z.object({
+      id: z.string(),
+      methodStepKey: z.string(),
+      value: z.unknown(),
+      kind: z.string(),
+    }),
+  ),
 });
 export const scaffoldStartResponseSchema = z.object({ session: scaffoldSessionSchema });
 
