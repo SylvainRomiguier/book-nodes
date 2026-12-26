@@ -142,3 +142,34 @@ No open decisions remain. New ones go in `SPEC.md` → Open questions.
 3. When a rule here is ambiguous for your task, ask — do not rationalize.
 4. Update this file only when the owner confirms a change of intent or a new
    open decision is settled.
+
+### Visual UI verification (headless Chrome)
+
+Any change that touches `apps/web` must be verified as rendered, not just
+compiled. The workflow (owner-confirmed, 2026-12-26):
+
+1. Start the stack: `pnpm dev` (API on :3000; web on :5173 or the next free
+   port — read the Vite banner).
+2. Launch headless Chrome with remote debugging:
+   `google-chrome --headless=new --no-sandbox --remote-debugging-port=9222 --user-data-dir=/tmp/bn-chrome-profile --window-size=1280,900 about:blank &`
+3. Seed a throwaway admin + demo book in the local dev DB (idempotent):
+   `node scripts/visual-check.mjs --seed`
+4. Capture every view and Read the PNGs: `node scripts/visual-check.mjs /tmp/shots-<label>`
+
+Gotchas learned the hard way:
+
+- The dev JWT secret is random per API boot and `tsx watch` restarts on some
+  edits, invalidating old tokens. Re-run `--seed` after an API restart (it
+  re-logins and refreshes `/tmp/bn-token`). A dev-only `JWT_SECRET` is pinned
+  in the gitignored `apps/api/.env` to avoid the churn.
+- The `pi-to-chrome` extension's `/chrome-start` is an interactive TUI slash
+  command; agents cannot run it. Drive port 9222 directly as above; the human
+  runs `/chrome-start` when they want the `chrome_inspect` tool themselves.
+- `pkill -f "tsx watch"` kills your own shell when the pattern appears in your
+  command line; use `pkill -f "tsx[ ]watch"`.
+- pi-lens reports transient TS syntax 🔴 on freshly edited `.vue` files (the LSP
+  parses them as TypeScript until it catches up). Trust `pnpm typecheck` and
+  `pnpm lint` (0 errors required; Vue template warnings are the tolerated bar).
+- The UI design source of truth is the calm design system: tokens and base
+  styles live in `apps/web/src/styles/calm.css`; view styles consume the
+  `--bn-*` tokens only.

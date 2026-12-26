@@ -9,6 +9,18 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   ...vue.configs["flat/recommended"],
   {
+    // Dev-only node helper scripts (scripts/*.mjs) run outside the browser.
+    files: ["scripts/*.mjs"],
+    languageOptions: {
+      globals: {
+        process: "readonly",
+        console: "readonly",
+        fetch: "readonly",
+        setTimeout: "readonly",
+      },
+    },
+  },
+  {
     files: ["**/*.vue"],
     languageOptions: {
       parser: vueEslintParser,
