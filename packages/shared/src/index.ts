@@ -33,3 +33,70 @@ export const methodDefinitionSchema = z.object({
   steps: z.array(methodStepSchema).min(1),
 });
 export type MethodDefinitionDto = z.infer<typeof methodDefinitionSchema>;
+
+/** A book in the binder-less top level. */
+export const bookSchema = z.object({
+  id: z.string().min(1),
+  title: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+export type BookDto = z.infer<typeof bookSchema>;
+
+export const booksResponseSchema = z.object({ books: z.array(bookSchema) });
+export const bookResponseSchema = z.object({ book: bookSchema });
+
+export const authResponseSchema = z.object({ token: z.string() });
+export const inviteResponseSchema = z.object({
+  rawToken: z.string(),
+  expiresAt: z.string(),
+  login: z.string(),
+});
+
+export const binderItemKindSchema = z.enum(["folder", "document", "note"]);
+export type BinderItemKindDto = z.infer<typeof binderItemKindSchema>;
+
+export const binderItemSchema = z.object({
+  id: z.string().min(1),
+  bookId: z.string().min(1),
+  parentId: z.string().nullish(),
+  kind: binderItemKindSchema,
+  title: z.string(),
+  content: z.string().nullish(),
+  order: z.number(),
+  sourceArtifactId: z.string().nullish(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+export type BinderItemDto = z.infer<typeof binderItemSchema>;
+export const binderTreeResponseSchema = z.object({ items: z.array(binderItemSchema) });
+export const binderItemResponseSchema = z.object({ item: binderItemSchema });
+export const binderItemsResponseSchema = z.object({ items: z.array(binderItemSchema) });
+
+export const stepAnswerSchema = z.object({
+  stepKey: z.string(),
+  value: z.unknown(),
+  answeredAt: z.string(),
+});
+export type StepAnswerDto = z.infer<typeof stepAnswerSchema>;
+
+export const scaffoldSessionSchema = z.object({
+  id: z.string().min(1),
+  bookId: z.string().min(1),
+  userId: z.string().min(1),
+  methodId: z.string().min(1),
+  currentStepKey: z.string().nullish(),
+  answers: z.array(stepAnswerSchema),
+  status: z.enum(["in-progress", "completed"]),
+});
+export type ScaffoldSessionDto = z.infer<typeof scaffoldSessionSchema>;
+export const scaffoldStateResponseSchema = z.object({
+  session: scaffoldSessionSchema.nullish(),
+  answers: z.array(stepAnswerSchema),
+  artifacts: z.array(z.object({ id: z.string(), methodStepKey: z.string(), value: z.unknown() })),
+});
+export const scaffoldStartResponseSchema = z.object({ session: scaffoldSessionSchema });
+
+export const suggestionResponseSchema = z.object({ suggestion: z.string() });
+export const aiCandidateResponseSchema = z.object({ candidate: z.string() });
+export const methodsResponseSchema = z.object({ methods: z.array(methodDefinitionSchema) });

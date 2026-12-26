@@ -2,5 +2,12 @@ import { createApp } from "vue";
 import { createPinia } from "pinia";
 import App from "./App.vue";
 import { router } from "./router/index";
+import { setUnauthorizedHandler } from "./api/client";
 
-createApp(App).use(createPinia()).use(router).mount("#app");
+const app = createApp(App);
+app.use(createPinia());
+app.use(router);
+setUnauthorizedHandler(() => {
+  void router.push({ path: "/login" });
+});
+app.mount("#app");

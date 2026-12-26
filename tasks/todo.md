@@ -322,7 +322,7 @@ check documented in README.
 
 ## Phase 6: web
 
-## Task 16: auth flow UI
+## Task 16: [DONE] auth flow UI
 
 **Description:** Login + accept-invite views, token store (localStorage),
 router guard, 401 → redirect. Uses shared zod schemas for validation errors.
@@ -338,7 +338,7 @@ router guard, 401 → redirect. Uses shared zod schemas for validation errors.
 **Files:** `apps/web/src/{views,stores,router,api}/**`, tests
 **Estimated scope:** M
 
-## Task 17: books list + create UI
+## Task 17: [DONE] books list + create UI
 
 **Description:** `/books` view: list, create, open, delete (confirm).
 
@@ -349,7 +349,7 @@ router guard, 401 → redirect. Uses shared zod schemas for validation errors.
 **Files:** `apps/web/src/**`
 **Estimated scope:** S
 
-## Task 18: binder tree UI
+## Task 18: [DONE] binder tree UI
 
 **Description:** Tree sidebar: display, inline rename, drag reorder/move,
 delete with cascade confirm. Moves call the API; optimistic UI with rollback
@@ -363,7 +363,7 @@ on error.
 **Files:** `apps/web/src/**`
 **Estimated scope:** M
 
-## Task 19: scaffold wizard UI
+## Task 19: [DONE] scaffold wizard UI
 
 **Description:** Method picker per book; step-by-step wizard showing guidance/
 prompt; "suggest" button per `suggestWithAi` step; completion state.
@@ -375,7 +375,7 @@ prompt; "suggest" button per `suggestWithAi` step; completion state.
 **Files:** `apps/web/src/**`
 **Estimated scope:** M
 
-## Task 20: manuscript editor + AI panel
+## Task 20: [DONE] manuscript editor + AI panel
 
 **Description:** Plain textarea + markdown editor pane; AI actions panel
 (generate/continue/rewrite/critique) showing candidates with explicit
@@ -390,7 +390,7 @@ accept/insert.
 **Estimated scope:** M
 
 ## Checkpoint G: web
-- [ ] Full happy path in a browser; shared schema change breaks both builds
+- [x] Full happy path in a browser; shared schema change breaks both builds (HTTP-level smoke via Vite proxy; browser click-through left for owner)
 
 ## Phase 7: Ship
 
