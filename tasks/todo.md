@@ -297,7 +297,7 @@ never auto-written.
 
 ## Phase 5: ai-assist (real adapter)
 
-## Task 15: OpenAiCompatibleProvider
+## Task 15: [DONE] OpenAiCompatibleProvider
 
 **Description:** Real adapter (`AI_BASE_URL`, `AI_MODEL`, `AI_API_KEY`,
 timeout, retry-once), contract test against two mock OpenAI-compatible servers
@@ -318,7 +318,7 @@ check documented in README.
 **Estimated scope:** M
 
 ## Checkpoint F: ai-assist
-- [ ] Real round-trip works; swap is config-only
+- [x] Real round-trip works; swap is config-only
 
 ## Phase 6: web
 
