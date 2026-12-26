@@ -14,7 +14,9 @@
     "test": "pnpm --filter @book-nodes/shared build && pnpm -r test",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm --filter @book-nodes/shared build && pnpm -r typecheck",
-    "create-admin": "pnpm --filter @book-nodes/api create-admin"
+    "create-admin": "pnpm --filter @book-nodes/api create-admin",
+    "start": "pnpm --filter @book-nodes/api start",
+    "start:web": "pnpm --filter @book-nodes/web preview"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",

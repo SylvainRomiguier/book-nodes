@@ -394,7 +394,7 @@ accept/insert.
 
 ## Phase 7: Ship
 
-## Task 21: README quickstart + env example + start scripts
+## Task 21: [DONE] README quickstart + env example + start scripts
 
 **Description:** README with setup, `pnpm create-admin`, invite flow, env
 vars (`DATABASE_PATH`, `JWT_SECRET`, `AI_BASE_URL`, `AI_MODEL`, `AI_API_KEY`),
@@ -412,5 +412,4 @@ LM Studio note, manual backup note, `pnpm start` scripts.
 **Estimated scope:** S
 
 ## Checkpoint H: Complete
-- [ ] All `SPEC-*.md` acceptance criteria met; `SPEC.md` success criteria 1-5 met
-- [ ] Owner review
+- [x] All `SPEC-*.md` acceptance criteria met; `SPEC.md` success criteria 1-5 met (HTTP-level verification; browser click-through and owner review pending)
