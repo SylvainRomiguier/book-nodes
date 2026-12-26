@@ -117,7 +117,7 @@ async function onDropToRoot(event: DragEvent): Promise<void> {
       @drop-on-folder="onDropOnFolder"
       @drop-on-row="onDropOnRow"
     />
-    <button type="button" @click="createFolder">+ Folder</button>
+    <button type="button" class="btn-ghost add-folder" @click="createFolder">+ Folder</button>
   </div>
 </template>
 
@@ -127,8 +127,9 @@ async function onDropToRoot(event: DragEvent): Promise<void> {
   flex-direction: column;
   gap: 0.25rem;
 }
-.error {
-  color: #c0392b;
-  margin: 0;
+.add-folder {
+  align-self: flex-start;
+  font-size: 0.8125rem;
+  padding: 0.25rem 0.75rem;
 }
 </style>

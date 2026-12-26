@@ -41,18 +41,18 @@ function discard(): void {
     <h3>AI assist</h3>
     <p class="muted">Candidates are suggestions only — nothing is written until you accept.</p>
     <div class="buttons">
-      <button type="button" :disabled="busy" @click="run('generate')">Generate</button>
+      <button type="button" class="btn-primary" :disabled="busy" @click="run('generate')">Generate</button>
       <button type="button" :disabled="busy" @click="run('continue')">Continue</button>
       <button type="button" :disabled="busy" @click="run('rewrite')">Rewrite</button>
       <button type="button" :disabled="busy" @click="run('critique')">Critique</button>
     </div>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <div v-if="candidate !== null" class="candidate">
-      <h4>Candidate</h4>
+      <h4>Candidate <span class="badge">suggestion</span></h4>
       <p>{{ candidate }}</p>
       <div class="buttons">
-        <button type="button" @click="accept">Accept into draft</button>
-        <button type="button" @click="discard">Discard</button>
+        <button type="button" class="btn-primary" @click="accept">Accept into draft</button>
+        <button type="button" class="btn-ghost" @click="discard">Discard</button>
       </div>
     </div>
   </div>
@@ -60,12 +60,14 @@ function discard(): void {
 
 <style scoped>
 .panel {
-  border: 1px dashed #666;
-  border-radius: 8px;
-  padding: 0.75rem;
+  background: var(--bn-surface);
+  border: 1px solid var(--bn-border);
+  border-radius: var(--bn-radius-lg);
+  box-shadow: var(--bn-shadow-1);
+  padding: 1rem;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.625rem;
 }
 .buttons {
   display: flex;
@@ -73,15 +75,19 @@ function discard(): void {
   flex-wrap: wrap;
 }
 .candidate {
-  border-left: 3px solid #666;
+  border-left: 3px solid var(--bn-sage);
   padding-left: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: flex-start;
 }
-.error {
-  color: #c0392b;
-  margin: 0;
+.candidate h4 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
-.muted {
-  color: #888;
+.candidate p {
   margin: 0;
 }
 </style>

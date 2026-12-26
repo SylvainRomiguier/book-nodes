@@ -69,7 +69,7 @@ function inputValue(v: unknown): string {
           </option>
         </select>
       </label>
-      <button type="submit" :disabled="selectedMethod === ''">Start</button>
+      <button type="submit" class="btn-primary" :disabled="selectedMethod === ''">Start</button>
     </form>
 
     <div v-else>
@@ -78,8 +78,8 @@ function inputValue(v: unknown): string {
         {{ scaffold.session?.status === "completed" ? "completed" : "in progress" }}
       </p>
 
-      <div v-if="completed" class="done" role="status">
-        Scaffold complete. Your skeleton is in the binder.
+      <div v-if="completed" class="success" role="status">
+        ✓ Scaffold complete. Your skeleton is in the binder.
       </div>
 
       <div v-else-if="step" class="step card">
@@ -107,6 +107,7 @@ function inputValue(v: unknown): string {
           <button v-if="step.suggestWithAi" type="button" @click="suggest">Suggest with AI</button>
           <button
             type="button"
+            class="btn-primary"
             :disabled="step.input.required && inputValue(stepValue) === ''"
             @click="submitAnswer"
           >
@@ -116,9 +117,11 @@ function inputValue(v: unknown): string {
 
         <div v-if="suggestError" class="error" role="alert">{{ suggestError }}</div>
         <div v-if="scaffold.lastSuggestion !== null" class="candidate">
-          <h3>AI candidate</h3>
+          <h3>
+            AI candidate <span class="badge">suggestion</span>
+          </h3>
           <p>{{ scaffold.lastSuggestion }}</p>
-          <button type="button" @click="useSuggestion">Use as answer</button>
+          <button type="button" class="btn-primary" @click="useSuggestion">Use as answer</button>
         </div>
       </div>
     </div>
@@ -129,35 +132,41 @@ function inputValue(v: unknown): string {
 .card {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  padding: 1rem;
-  border: 1px solid #444;
-  border-radius: 8px;
-  max-width: 40rem;
+  gap: 0.875rem;
+  padding: 1.5rem;
+  max-width: 44rem;
 }
-label {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+.step {
+  gap: 0.875rem;
 }
 .actions {
   display: flex;
   gap: 0.5rem;
 }
+.guidance {
+  margin: 0;
+  color: var(--bn-text-muted);
+}
+.prompt {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  background: var(--bn-inset);
+  border-radius: var(--bn-radius-md);
+  box-shadow: var(--bn-shadow-inset);
+  font-style: italic;
+  color: var(--bn-text-muted);
+}
 .candidate {
-  border-left: 3px solid #666;
+  border-left: 3px solid var(--bn-sage);
   padding-left: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: flex-start;
 }
-.error {
-  color: #c0392b;
-}
-.muted {
-  color: #888;
-}
-.done {
-  border: 1px solid #2e7d32;
-  border-radius: 8px;
-  padding: 1rem;
-  max-width: 40rem;
+.candidate h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 </style>

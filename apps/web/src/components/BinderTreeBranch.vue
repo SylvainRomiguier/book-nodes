@@ -20,6 +20,9 @@ const emit = defineEmits<{
 const binder = useBinderStore();
 const children = computed(() => binder.childrenOf(props.item.id));
 const isRenaming = computed(() => props.renamingId === props.item.id);
+const kindClass = computed(() =>
+  props.item.kind === "folder" ? "" : props.item.kind === "note" ? "peach" : "cream",
+);
 
 function onDragStart(event: DragEvent): void {
   event.dataTransfer?.setData("text/binder-item", props.item.id);
@@ -41,11 +44,17 @@ function onDrop(event: DragEvent): void {
         @keyup.enter="emit('rename-commit', item)"
         @blur="emit('rename-commit', item)"
       />
-      <button v-else type="button" class="title" :title="`Rename ${item.title}`" @click="emit('rename-start', item)">
+      <button
+        v-else
+        type="button"
+        class="title"
+        :title="`${item.title} — click to rename`"
+        @click="emit('rename-start', item)"
+      >
         {{ item.title }}
       </button>
-      <span class="kind">{{ item.kind }}</span>
-      <button type="button" class="danger" @click="emit('remove', item)">×</button>
+      <span class="badge" :class="kindClass">{{ item.kind }}</span>
+      <button type="button" class="btn-danger" :title="`Delete ${item.title}`" @click="emit('remove', item)">×</button>
     </div>
     <ul v-if="children.length > 0">
       <BinderTreeBranch
@@ -71,25 +80,42 @@ function onDrop(event: DragEvent): void {
 }
 .row {
   display: flex;
-  gap: 0.25rem;
+  gap: 0.375rem;
   align-items: center;
+  border-radius: var(--bn-radius-sm);
+  transition: background 0.15s ease;
+}
+.row:hover {
+  background: var(--bn-inset);
 }
 .title {
   flex: 1;
+  min-width: 0;
   text-align: left;
   background: none;
   border: none;
+  border-radius: var(--bn-radius-sm);
   color: inherit;
   cursor: text;
+  padding: 0.25rem 0.375rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.kind {
-  color: #888;
-  font-size: 0.75rem;
+/* Compact icon button so long titles keep their space */
+button.btn-danger {
+  padding: 0.25rem 0.625rem;
 }
-.danger {
-  background: none;
-  border: none;
-  color: #c0392b;
-  cursor: pointer;
+.title:hover {
+  background: transparent;
+  box-shadow: none;
+}
+.row input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.25rem 0.5rem;
+}
+.badge {
+  flex-shrink: 0;
 }
 </style>
