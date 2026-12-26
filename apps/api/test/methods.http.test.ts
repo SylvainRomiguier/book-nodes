@@ -1,0 +1,160 @@
+import { describe, expect, it } from "vitest";
+import { buildServer } from "../src/presentation/http/server.js";
+import { buildContainer, type Container } from "../src/container.js";
+import { MIGRATIONS_DIR } from "../src/config/paths.js";
+
+const SECRET = "methods-test-secret-0123456789abcdef";
+
+function makeServer() {
+  const container = buildContainer({
+    databasePath: ":memory:",
+    jwtSecret: SECRET,
+    migrationsDir: MIGRATIONS_DIR,
+  });
+  return { app: buildServer(container), container };
+}
+
+async function adminToken(container: Container): Promise<string> {
+  await container.bootstrapAdmin.execute({ login: "root", password: "pw-pw-pw-pw" });
+  return container.authenticateUser.execute({ login: "root", password: "pw-pw-pw-pw" });
+}
+
+async function memberToken(app: ReturnType<typeof makeServer>["app"], admin: string): Promise<string> {
+  const invite = await app.inject({
+    method: "POST",
+    url: "/api/admin/invites",
+    headers: { authorization: `Bearer ${admin}` },
+    payload: { login: "member" },
+  });
+  const { rawToken } = await invite.json();
+  const accept = await app.inject({
+    method: "POST",
+    url: "/api/auth/accept-invite",
+    payload: { rawToken, password: "member-pw-1" },
+  });
+  return (await accept.json()).token;
+}
+
+describe("methods + scaffold HTTP surface", () => {
+  it("lists and fetches catalog methods", async () => {
+    const { app, container } = makeServer();
+    const token = await adminToken(container);
+    const headers = { authorization: `Bearer ${token}` };
+
+    const list = await app.inject({ method: "GET", url: "/api/methods", headers });
+    expect(list.statusCode).toBe(200);
+    const methods = (await list.json()).methods;
+    expect(methods).toHaveLength(5);
+    // The web wizard renders steps from this list; it must match
+    // methodsResponseSchema (full definitions, not a summary).
+    for (const m of methods) {
+      expect(m).toHaveProperty("id");
+      expect(m).toHaveProperty("slug");
+      expect(Array.isArray(m.steps)).toBe(true);
+      expect(m.steps.length).toBeGreaterThan(0);
+    }
+
+    const one = await app.inject({ method: "GET", url: "/api/methods/save-the-cat", headers });
+    expect((await one.json()).method.steps).toHaveLength(15);
+
+    const missing = await app.inject({ method: "GET", url: "/api/methods/nope", headers });
+    expect(missing.statusCode).toBe(404);
+    await app.close();
+  });
+
+  it("runs a full save-the-cat scaffold over HTTP and isolates users", async () => {
+    const { app, container } = makeServer();
+    const admin = await adminToken(container);
+    const member = await memberToken(app, admin);
+    const adminHeaders = { authorization: `Bearer ${admin}` };
+    const memberHeaders = { authorization: `Bearer ${member}` };
+
+    const book = await app.inject({
+      method: "POST",
+      url: "/api/books",
+      headers: adminHeaders,
+      payload: { title: "Scaffolded" },
+    });
+    const bookId = (await book.json()).book.id;
+
+    const started = await app.inject({
+      method: "POST",
+      url: `/api/books/${bookId}/scaffold`,
+      headers: adminHeaders,
+      payload: { methodSlug: "save-the-cat" },
+    });
+    expect(started.statusCode).toBe(200);
+    const session = (await started.json()).session;
+    expect(session.status).toBe("in-progress");
+
+    // Walk all 15 beats in catalog order.
+    const stepsRes = await app.inject({ method: "GET", url: "/api/methods/save-the-cat", headers: adminHeaders });
+    const steps = (await stepsRes.json()).method.steps;
+    for (const step of steps) {
+      const res = await app.inject({
+        method: "POST",
+        url: `/api/books/${bookId}/scaffold/answer`,
+        headers: adminHeaders,
+        payload: { stepKey: step.key, value: step.input.type === "list" ? ["a", "b"] : "some prose" },
+      });
+      expect(res.statusCode).toBe(200);
+    }
+
+    const state = await app.inject({
+      method: "GET",
+      url: `/api/books/${bookId}/scaffold`,
+      headers: adminHeaders,
+    });
+    const body = await state.json();
+    expect(body.session.status).toBe("completed");
+    expect(body.artifacts).toHaveLength(15);
+    expect(body.artifacts.every((a: { kind: string }) => a.kind === "beat")).toBe(true);
+
+    // Cross-user: member cannot see the admin's scaffold.
+    const cross = await app.inject({
+      method: "GET",
+      url: `/api/books/${bookId}/scaffold`,
+      headers: memberHeaders,
+    });
+    expect(cross.statusCode).toBe(404);
+    await app.close();
+  });
+
+  it("returns fake-provider suggestions only for suggestWithAi steps", async () => {
+    const { app, container } = makeServer();
+    const admin = await adminToken(container);
+    const headers = { authorization: `Bearer ${admin}` };
+
+    const book = await app.inject({
+      method: "POST",
+      url: "/api/books",
+      headers,
+      payload: { title: "AI" },
+    });
+    const bookId = (await book.json()).book.id;
+    await app.inject({
+      method: "POST",
+      url: `/api/books/${bookId}/scaffold`,
+      headers,
+      payload: { methodSlug: "save-the-cat" },
+    });
+
+    const suggested = await app.inject({
+      method: "POST",
+      url: `/api/books/${bookId}/scaffold/suggest`,
+      headers,
+      payload: { stepKey: "theme-stated" },
+    });
+    expect(suggested.statusCode).toBe(200);
+    expect((await suggested.json()).suggestion).toContain("[fake-suggestion]");
+
+    const unsupported = await app.inject({
+      method: "POST",
+      url: `/api/books/${bookId}/scaffold/suggest`,
+      headers,
+      payload: { stepKey: "setup" },
+    });
+    expect(unsupported.statusCode).toBe(400);
+    await app.close();
+  });
+});

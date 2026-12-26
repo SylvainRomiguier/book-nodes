@@ -1,0 +1,10 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+allowBuilds:
+  esbuild: true
+
+# Supply-chain hygiene (pnpm >= 10.26)
+blockExoticSubdeps: true
+minimumReleaseAge: 10080

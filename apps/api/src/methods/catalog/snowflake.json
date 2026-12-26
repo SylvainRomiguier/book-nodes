@@ -1,0 +1,12 @@
+{
+  "id": "snowflake",
+  "slug": "snowflake",
+  "name": "Snowflake Method",
+  "description": "Randy Ingermanson's progressive expansion: one sentence becomes a paragraph, a paragraph becomes a page, a page becomes a scene list.",
+  "steps": [
+    { "key": "logline", "title": "Logline", "guidance": "One sentence: the hero, the problem, and the stakes.", "prompt": "Draft three one-sentence loglines for this story.", "input": { "type": "text", "required": true }, "produces": "logline", "suggestWithAi": true },
+    { "key": "paragraph", "title": "Paragraph", "guidance": "Expand the logline into one paragraph: setup, three surprises, and the ending.", "prompt": "Expand the logline into a single paragraph with setup, complications, and resolution.", "input": { "type": "longform", "required": true }, "produces": "paragraph", "suggestWithAi": true },
+    { "key": "page", "title": "Page", "guidance": "Expand the paragraph into a one-page synopsis, naming every major turn.", "input": { "type": "longform", "required": true }, "produces": "page" },
+    { "key": "scene-list", "title": "Scene List", "guidance": "One line per scene: who, where, what changes by the end of the scene.", "input": { "type": "list", "required": true }, "produces": "scene" }
+  ]
+}

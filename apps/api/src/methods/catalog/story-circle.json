@@ -1,0 +1,16 @@
+{
+  "id": "story-circle",
+  "slug": "story-circle",
+  "name": "Story Circle",
+  "description": "Dan Harmon's eight-step narrative loop: a character goes from a familiar world into lack and back, changed.",
+  "steps": [
+    { "key": "you", "title": "You", "guidance": "A character is in a zone of comfort and familiarity.", "input": { "type": "longform", "required": true }, "produces": "step" },
+    { "key": "need", "title": "Need", "guidance": "Something wants it, and a need opens.", "input": { "type": "longform", "required": true }, "produces": "step" },
+    { "key": "go", "title": "Go", "guidance": "The character enters an unfamiliar situation.", "input": { "type": "longform", "required": true }, "produces": "step" },
+    { "key": "search", "title": "Search", "guidance": "The character adapts, struggles, and works toward the need.", "input": { "type": "longform", "required": true }, "produces": "step" },
+    { "key": "find", "title": "Find", "guidance": "The character finds what they wanted — and pays for it.", "input": { "type": "longform", "required": true }, "produces": "step" },
+    { "key": "take", "title": "Take", "guidance": "The character pays the price for the find.", "input": { "type": "longform", "required": true }, "produces": "step" },
+    { "key": "return", "title": "Return", "guidance": "The character returns to their familiar situation.", "input": { "type": "longform", "required": true }, "produces": "step" },
+    { "key": "change", "title": "Change", "guidance": "Having crossed the circle, the character has changed.", "input": { "type": "longform", "required": true }, "produces": "step" }
+  ]
+}
