@@ -63,8 +63,15 @@ async function request<T>(path: string, init: RequestInit, parse: (data: unknown
     throw new ApiError(401, "Not authenticated");
   }
   if (!res.ok) {
-    const body = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
-    throw new ApiError(res.status, body.error ?? body.message ?? `Request failed: ${res.status}`);
+    // The API error contract is { error: { code, message } }; tolerate a plain
+    // string too so a non-book-nodes backend on the same port stays readable.
+    const body = (await res.json().catch(() => ({}))) as {
+      error?: string | { code?: string; message?: string };
+      message?: string;
+    };
+    const raw = body.error ?? body.message;
+    const message = typeof raw === "string" ? raw : (raw?.message ?? `Request failed: ${res.status}`);
+    throw new ApiError(res.status, message);
   }
   if (res.status === 204) return undefined as T;
   return parse(await res.json());
