@@ -22,7 +22,7 @@ write. AI is **assistive, never autonomous**: it suggests candidates, you decide
 pnpm install
 cp .env.example apps/api/.env   # then edit AI_MODEL etc. if needed
 pnpm create-admin               # prompts for login + password (hidden input)
-pnpm dev                       # api on :3000, web on :5173
+pnpm dev                       # api on :3001, web on :5173
 ```
 
 Open http://localhost:5173, sign in, create a book, pick a method, and start
@@ -33,7 +33,7 @@ the scaffold wizard.
 There is no public registration. An admin creates one-time invite tokens:
 
 ```bash
-curl -s -X POST http://localhost:3000/api/admin/invites \
+curl -s -X POST http://localhost:3001/api/admin/invites \
   -H "authorization: Bearer $ADMIN_TOKEN" -H 'content-type: application/json' \
   -d '{"login":"new-writer"}'
 ```
@@ -46,7 +46,7 @@ password. Invites expire after 7 days.
 
 ```bash
 pnpm build                 # shared -> api -> web
-JWT_SECRET=*** openssl rand -hex 32 pnpm start        # api on :3000
+JWT_SECRET=*** openssl rand -hex 32 pnpm start        # api on :3001
 pnpm start:web             # static web + /api proxy on :5173
 ```
 
