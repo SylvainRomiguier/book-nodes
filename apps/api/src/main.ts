@@ -1,5 +1,13 @@
 import { loadEnv, resolveJwtSecret } from "./config/env.js";
-import { MIGRATIONS_DIR } from "./config/paths.js";
+import { ENV_FILE, MIGRATIONS_DIR } from "./config/paths.js";
+
+// Load apps/api/.env into process.env before validating it. tsx/node do not
+// auto-load .env; without this the file is silently ignored (e.g. PORT).
+try {
+  process.loadEnvFile(ENV_FILE);
+} catch {
+  // .env is optional: production may supply real environment variables instead.
+}
 import { buildContainer } from "./container.js";
 import { buildServer } from "./presentation/http/server.js";
 import { OpenAiCompatibleProvider } from "./infrastructure/ai/openai-compatible-provider.js";
@@ -22,9 +30,11 @@ const app = buildServer(container);
 app
   .listen({ port: config.PORT, host: config.HOST })
   .then((address) => {
-    app.log.info(`book-nodes api listening on ${address}`);
+    // The Fastify logger is disabled (logger: false), so app.log is a no-op;
+    // use console so startup success/failure is actually visible.
+    console.log(`book-nodes api listening on ${address}`);
   })
   .catch((error) => {
-    app.log.error(error);
+    console.error("book-nodes api failed to start:", error);
     process.exit(1);
   });
