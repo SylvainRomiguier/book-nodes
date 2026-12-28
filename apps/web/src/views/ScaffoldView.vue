@@ -159,7 +159,15 @@ function inputValue(v: unknown): string {
         </label>
 
         <div class="actions">
-          <button type="button" :disabled="suggestInFlight" @click="suggest">Suggest with AI</button>
+          <button
+            type="button"
+            :disabled="suggestInFlight"
+            :aria-busy="suggestInFlight"
+            @click="suggest"
+          >
+            <span v-if="suggestInFlight" class="spinner" aria-hidden="true"></span>
+            {{ suggestInFlight ? "Suggesting…" : "Suggest with AI" }}
+          </button>
           <button
             type="button"
             class="btn-primary"
@@ -240,5 +248,21 @@ function inputValue(v: unknown): string {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+}
+.spinner {
+  display: inline-block;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid var(--bn-border-strong);
+  border-top-color: var(--bn-primary);
+  border-radius: var(--bn-radius-pill);
+  animation: bn-spin 0.8s linear infinite;
+  vertical-align: -0.125em;
+  margin-right: 0.375rem;
+}
+@keyframes bn-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 </style>
