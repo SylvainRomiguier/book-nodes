@@ -2,10 +2,12 @@
 import { onMounted, ref, computed, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useScaffoldStore } from "../stores/scaffold";
+import { useBinderStore } from "../stores/binder";
 import { api } from "../api/client";
 
 const route = useRoute();
 const scaffold = useScaffoldStore();
+const binder = useBinderStore();
 const selectedMethod = ref("");
 const stepValue = ref<unknown>("");
 const suggestError = ref<string | null>(null);
@@ -47,6 +49,11 @@ async function submitAnswer(): Promise<void> {
     step.value.input.type === "list" ? parseListInput(inputValue(stepValue.value)) : stepValue.value;
   await scaffold.answer(bookId.value, step.value.key, value);
   stepValue.value = "";
+  // Completing the wizard materializes skeleton documents in the binder;
+  // refresh the sidebar tree so they are reachable without a reload.
+  if (scaffold.session?.status === "completed") {
+    await binder.load(bookId.value);
+  }
 }
 
 async function suggest(): Promise<void> {
@@ -249,20 +256,5 @@ function inputValue(v: unknown): string {
   align-items: center;
   gap: 0.5rem;
 }
-.spinner {
-  display: inline-block;
-  width: 0.875rem;
-  height: 0.875rem;
-  border: 2px solid var(--bn-border-strong);
-  border-top-color: var(--bn-primary);
-  border-radius: var(--bn-radius-pill);
-  animation: bn-spin 0.8s linear infinite;
-  vertical-align: -0.125em;
-  margin-right: 0.375rem;
-}
-@keyframes bn-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
+
 </style>
