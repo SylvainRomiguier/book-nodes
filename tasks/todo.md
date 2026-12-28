@@ -91,7 +91,7 @@ previously gated step (e.g. `save-the-cat/setup`); make
 
 ## Phase 3: Wizard presentation
 
-## Task 3: Example block, Suggest on every step, stale-suggestion clearing
+## Task 3: [DONE] Example block, Suggest on every step, stale-suggestion clearing
 
 **Description:** In `ScaffoldView.vue`, render `step.example` in a
 labelled, always-visible `Example` block (calm `--bn-*` tokens only)

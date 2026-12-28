@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, computed } from "vue";
+import { onMounted, ref, computed, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useScaffoldStore } from "../stores/scaffold";
 import { api } from "../api/client";
@@ -9,6 +9,7 @@ const scaffold = useScaffoldStore();
 const selectedMethod = ref("");
 const stepValue = ref<unknown>("");
 const suggestError = ref<string | null>(null);
+const suggestInFlight = ref(false);
 
 const bookId = computed(() => route.params.bookId as string);
 const step = computed(() => scaffold.currentStep);
@@ -39,12 +40,24 @@ async function submitAnswer(): Promise<void> {
 async function suggest(): Promise<void> {
   if (step.value === null) return;
   suggestError.value = null;
+  suggestInFlight.value = true;
   try {
     await scaffold.suggest(bookId.value, step.value.key);
   } catch (e) {
     suggestError.value = (e as Error).message;
+  } finally {
+    suggestInFlight.value = false;
   }
 }
+
+// A candidate belongs to the step it was requested for; never carry it
+// into another step.
+watch(
+  () => step.value?.key,
+  () => {
+    scaffold.lastSuggestion = null;
+  },
+);
 
 function useSuggestion(): void {
   if (scaffold.lastSuggestion !== null) stepValue.value = scaffold.lastSuggestion;
@@ -86,6 +99,10 @@ function inputValue(v: unknown): string {
         <h2>{{ step.title }}</h2>
         <p class="guidance">{{ step.guidance }}</p>
         <p v-if="step.prompt" class="prompt">{{ step.prompt }}</p>
+        <div class="example">
+          <h3>Example</h3>
+          <p>{{ step.example }}</p>
+        </div>
 
         <label v-if="step.input.type === 'text'">
           Answer
@@ -104,7 +121,7 @@ function inputValue(v: unknown): string {
         </label>
 
         <div class="actions">
-          <button v-if="step.suggestWithAi" type="button" @click="suggest">Suggest with AI</button>
+          <button type="button" :disabled="suggestInFlight" @click="suggest">Suggest with AI</button>
           <button
             type="button"
             class="btn-primary"
@@ -155,6 +172,23 @@ function inputValue(v: unknown): string {
   box-shadow: var(--bn-shadow-inset);
   font-style: italic;
   color: var(--bn-text-muted);
+}
+.example {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  background: var(--bn-inset);
+  border-radius: var(--bn-radius-md);
+  box-shadow: var(--bn-shadow-inset);
+  color: var(--bn-text-muted);
+}
+.example h3 {
+  margin: 0 0 0.25rem;
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.example p {
+  margin: 0;
 }
 .candidate {
   border-left: 3px solid var(--bn-sage);
