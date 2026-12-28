@@ -53,7 +53,11 @@ export function setToken(next: string | null): void {
 }
 
 async function request<T>(path: string, init: RequestInit, parse: (data: unknown) => T): Promise<T> {
-  const headers: Record<string, string> = { "content-type": "application/json" };
+  const headers: Record<string, string> = {};
+  // Only advertise a JSON content-type when a body actually follows: sending it
+  // on bodyless requests (GET/DELETE) makes Fastify reject them with
+  // "Body cannot be empty when content-type is set to 'application/json'".
+  if (init.body !== undefined) headers["content-type"] = "application/json";
   if (token !== null) headers.authorization = `Bearer ${token}`;
 
   const res = await fetch(`/api${path}`, { ...init, headers });
