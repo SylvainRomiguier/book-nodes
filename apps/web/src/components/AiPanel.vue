@@ -9,10 +9,25 @@ const emit = defineEmits<{ (e: "candidate", candidate: string): void }>();
 
 const candidate = ref<string | null>(null);
 const error = ref<string | null>(null);
-const busy = ref(false);
+/** The action currently in flight, or null: drives spinner + busy labels. */
+const busyAction = ref<Action | null>(null);
+
+const actions: readonly Action[] = ["generate", "continue", "rewrite", "critique"];
+const LABELS: Record<Action, string> = {
+  generate: "Generate",
+  continue: "Continue",
+  rewrite: "Rewrite",
+  critique: "Critique",
+};
+const ONGOING: Record<Action, string> = {
+  generate: "Generating…",
+  continue: "Continuing…",
+  rewrite: "Rewriting…",
+  critique: "Critiquing…",
+};
 
 async function run(action: Action): Promise<void> {
-  busy.value = true;
+  busyAction.value = action;
   error.value = null;
   try {
     candidate.value = await api.aiAction(props.itemId, action);
@@ -23,7 +38,7 @@ async function run(action: Action): Promise<void> {
         : (e as Error).message;
     candidate.value = null;
   } finally {
-    busy.value = false;
+    busyAction.value = null;
   }
 }
 
@@ -41,10 +56,18 @@ function discard(): void {
     <h3>AI assist</h3>
     <p class="muted">Candidates are suggestions only — nothing is written until you accept.</p>
     <div class="buttons">
-      <button type="button" class="btn-primary" :disabled="busy" @click="run('generate')">Generate</button>
-      <button type="button" :disabled="busy" @click="run('continue')">Continue</button>
-      <button type="button" :disabled="busy" @click="run('rewrite')">Rewrite</button>
-      <button type="button" :disabled="busy" @click="run('critique')">Critique</button>
+      <button
+        v-for="action in actions"
+        :key="action"
+        type="button"
+        :class="action === 'generate' ? 'btn-primary' : ''"
+        :disabled="busyAction !== null"
+        :aria-busy="busyAction === action"
+        @click="run(action)"
+      >
+        <span v-if="busyAction === action" class="spinner" aria-hidden="true"></span>
+        {{ busyAction === action ? ONGOING[action] : LABELS[action] }}
+      </button>
     </div>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <div v-if="candidate !== null" class="candidate">

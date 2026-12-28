@@ -111,6 +111,32 @@ describe("methods + scaffold HTTP surface", () => {
     expect(body.artifacts).toHaveLength(15);
     expect(body.artifacts.every((a: { kind: string }) => a.kind === "beat")).toBe(true);
 
+    // Completion materializes the skeleton: one binder document per step,
+    // in catalog order, carrying the answer as content.
+    const tree = await app.inject({
+      method: "GET",
+      url: `/api/books/${bookId}/binder/tree`,
+      headers: adminHeaders,
+    });
+    expect(tree.statusCode).toBe(200);
+    const items = (await tree.json()).items as Array<{
+      kind: string;
+      title: string;
+      content: string | null;
+      order: number;
+      parentId: string | null;
+    }>;
+    expect(items).toHaveLength(15);
+    expect(items.every((item) => item.kind === "document")).toBe(true);
+    expect(items.every((item) => item.parentId === null)).toBe(true);
+    expect(items.map((item) => item.title)).toEqual(
+      steps.map((step: { title: string }) => step.title),
+    );
+    expect(items.map((item) => item.order)).toEqual(steps.map((_step: unknown, i: number) => i + 1));
+    expect(items.map((item) => item.content)).toEqual(
+      steps.map((step: { input: { type: string } }) => (step.input.type === "list" ? "a\nb" : "some prose")),
+    );
+
     // Cross-user: member cannot see the admin's scaffold.
     const cross = await app.inject({
       method: "GET",
@@ -118,6 +144,14 @@ describe("methods + scaffold HTTP surface", () => {
       headers: memberHeaders,
     });
     expect(cross.statusCode).toBe(404);
+
+    // Cross-user: member cannot even reach the admin's binder tree.
+    const memberTree = await app.inject({
+      method: "GET",
+      url: `/api/books/${bookId}/binder/tree`,
+      headers: memberHeaders,
+    });
+    expect(memberTree.statusCode).toBe(404);
     await app.close();
   });
 

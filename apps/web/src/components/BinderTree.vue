@@ -49,10 +49,15 @@ async function remove(item: BinderItemDto): Promise<void> {
   }
 }
 
-async function createFolder(): Promise<void> {
+async function createItem(kind: "folder" | "document" | "note"): Promise<void> {
   error.value = null;
+  const titles: Record<typeof kind, string> = {
+    folder: "New folder",
+    document: "New document",
+    note: "New note",
+  };
   try {
-    await binder.create({ parentId: null, kind: "folder", title: "New folder" });
+    await binder.create({ parentId: null, kind, title: titles[kind] });
   } catch (e) {
     error.value = (e as Error).message;
   }
@@ -117,7 +122,11 @@ async function onDropToRoot(event: DragEvent): Promise<void> {
       @drop-on-folder="onDropOnFolder"
       @drop-on-row="onDropOnRow"
     />
-    <button type="button" class="btn-ghost add-folder" @click="createFolder">+ Folder</button>
+    <div class="add-row">
+      <button type="button" class="btn-ghost add-item" @click="createItem('folder')">+ Folder</button>
+      <button type="button" class="btn-ghost add-item" @click="createItem('document')">+ Document</button>
+      <button type="button" class="btn-ghost add-item" @click="createItem('note')">+ Note</button>
+    </div>
   </div>
 </template>
 
@@ -127,7 +136,11 @@ async function onDropToRoot(event: DragEvent): Promise<void> {
   flex-direction: column;
   gap: 0.25rem;
 }
-.add-folder {
+.add-row {
+  display: flex;
+  gap: 0.25rem;
+}
+.add-item {
   align-self: flex-start;
   font-size: 0.8125rem;
   padding: 0.25rem 0.75rem;
