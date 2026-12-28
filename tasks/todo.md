@@ -18,18 +18,18 @@ existing test literals that construct `MethodStep` values
 non-blank, ≤ 280 characters, and no `suggestWithAi` key in any fixture.
 
 **Acceptance criteria:**
-- [ ] `MethodStep` and `methodStepSchema` require `example` (missing or
+- [x] `MethodStep` and `methodStepSchema` require `example` (missing or
       whitespace-only fails validation) and no longer declare `suggestWithAi`
-- [ ] All 46 steps across the five fixtures have an `example`; no fixture
+- [x] All 46 steps across the five fixtures have an `example`; no fixture
       contains a `suggestWithAi` key; the seven existing `prompt`s are kept verbatim
-- [ ] Catalog contract test fails if an example is removed, blanked, or
+- [x] Catalog contract test fails if an example is removed, blanked, or
       exceeds 280 characters
-- [ ] Engine contract test (all five methods + synthetic sixth) passes with
+- [x] Engine contract test (all five methods + synthetic sixth) passes with
       only test literals updated
 
 **Verification:**
-- [ ] `pnpm --filter @book-nodes/shared build && pnpm --filter @book-nodes/api test` green
-- [ ] `pnpm typecheck` green (both apps pick up the new required field)
+- [x] `pnpm --filter @book-nodes/shared build && pnpm --filter @book-nodes/api test` green
+- [x] `pnpm typecheck` green (both apps pick up the new required field)
 
 **Dependencies:** None
 **Files likely touched:**
@@ -61,20 +61,20 @@ previously gated step (e.g. `save-the-cat/setup`); make
 `ai.provider.test.ts` select its step by key (e.g. `opening-image`).
 
 **Acceptance criteria:**
-- [ ] Unit tests: explicit `prompt` used verbatim; derived prompt contains
+- [x] Unit tests: explicit `prompt` used verbatim; derived prompt contains
       method name, step title, guidance, and input kind; `list` steps get
       the one-per-line instruction; prior answers appear in method order,
       current/future answers excluded, list values joined with `; `; no
       prior answers → no `Earlier answers:` section
-- [ ] HTTP test: `POST .../scaffold/suggest` returns 200 with
+- [x] HTTP test: `POST .../scaffold/suggest` returns 200 with
       `[fake-suggestion]` content for a previously gated step; unknown
       `stepKey` → 404; cross-user isolation unchanged
-- [ ] `grep -rn suggestWithAi apps packages --exclude-dir=dist` returns nothing
-- [ ] Response handling unchanged: `{ suggestion }`, provider error → 502 `provider_error`
+- [x] `grep -rn suggestWithAi apps packages --exclude-dir=dist` returns nothing
+- [x] Response handling unchanged: `{ suggestion }`, provider error → 502 `provider_error`
 
 **Verification:**
-- [ ] `pnpm --filter @book-nodes/api test` green
-- [ ] `pnpm lint` green
+- [x] `pnpm --filter @book-nodes/api test` green
+- [x] `pnpm lint` green
 
 **Dependencies:** Task 1
 **Files likely touched:**
@@ -85,9 +85,9 @@ previously gated step (e.g. `save-the-cat/setup`); make
 **Estimated scope:** M
 
 ## Checkpoint: Backend
-- [ ] `pnpm --filter @book-nodes/api test`, `pnpm lint`, `pnpm typecheck` green
-- [ ] HTTP suggest returns 200 for a previously gated step; unknown `stepKey` → 404
-- [ ] Review with human before proceeding to the web slice
+- [x] `pnpm --filter @book-nodes/api test`, `pnpm lint`, `pnpm typecheck` green
+- [x] HTTP suggest returns 200 for a previously gated step; unknown `stepKey` → 404
+- [x] Review with human before proceeding to the web slice
 
 ## Phase 3: Wizard presentation
 
@@ -104,15 +104,15 @@ when `answer()` completes and when the current step changes (watcher on
 into another.
 
 **Acceptance criteria:**
-- [ ] Example block renders on every step; `stepValue` stays empty and
+- [x] Example block renders on every step; `stepValue` stays empty and
       Save & continue stays disabled with only the example shown
-- [ ] Suggest with AI button is present on a step without a `prompt`, and
+- [x] Suggest with AI button is present on a step without a `prompt`, and
       is disabled while a suggestion request is in flight
-- [ ] Store test: `answer()` and step change clear `lastSuggestion`
+- [x] Store test: `answer()` and step change clear `lastSuggestion`
 
 **Verification:**
-- [ ] `pnpm --filter @book-nodes/web test` green
-- [ ] `pnpm --filter @book-nodes/web typecheck` green
+- [x] `pnpm --filter @book-nodes/web test` green
+- [x] `pnpm --filter @book-nodes/web typecheck` green
 
 **Dependencies:** Task 1 (example DTO), Task 2 (ungated suggest)
 **Files likely touched:**
@@ -135,19 +135,19 @@ required check applied to the parsed array. Inserting into a `list` field
 appends its lines the same way.
 
 **Acceptance criteria:**
-- [ ] Inserting with a caret in the middle splices text without replacing
+- [x] Inserting with a caret in the middle splices text without replacing
       existing input; unfocused, the suggestion is appended with the
       kind-appropriate separator
-- [ ] `snowflake/scene-list` can be answered (one item per line) and a
+- [x] `snowflake/scene-list` can be answered (one item per line) and a
       suggestion can be inserted into it; blank lines are dropped and an
       all-blank field cannot be saved
-- [ ] The user still edits and saves explicitly — no auto-accept anywhere
+- [x] The user still edits and saves explicitly — no auto-accept anywhere
 
 **Verification:**
-- [ ] `pnpm --filter @book-nodes/web test` green (component test for caret
+- [x] `pnpm --filter @book-nodes/web test` green (component test for caret
       splice if jsdom permits; otherwise this behaviour is covered by the
       Checkpoint visual check and the spec is updated to say so)
-- [ ] `pnpm --filter @book-nodes/web typecheck` green
+- [x] `pnpm --filter @book-nodes/web typecheck` green
 
 **Dependencies:** Task 3
 **Files likely touched:**
@@ -156,10 +156,10 @@ appends its lines the same way.
 **Estimated scope:** M
 
 ## Checkpoint: Complete
-- [ ] `pnpm lint && pnpm test && pnpm typecheck` all green
-- [ ] Headless-Chrome visual check (per `AGENTS.md`: `pnpm dev`, seed,
+- [x] `pnpm lint && pnpm test && pnpm typecheck` all green
+- [x] Headless-Chrome visual check (per `AGENTS.md`: `pnpm dev`, seed,
       capture): wizard shows the Example block and a working suggestion
       flow on at least one explicit-prompt step and one derived-prompt step;
       `snowflake/scene-list` renders a textarea
-- [ ] All `SPEC-wizard-step-help.md` success criteria 1–7 met
-- [ ] Ready for owner review
+- [x] All `SPEC-wizard-step-help.md` success criteria 1–7 met
+- [x] Ready for owner review
