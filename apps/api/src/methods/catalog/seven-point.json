@@ -4,12 +4,12 @@
   "name": "Seven-Point Story Structure",
   "description": "Dwight Swain's plot-centric structure: hook, two plot turns, two pinches, a midpoint, and a resolution — plannable in reverse.",
   "steps": [
-    { "key": "hook", "title": "Hook", "guidance": "The compelling question or premise that pulls the reader in.", "input": { "type": "longform", "required": true }, "produces": "point" },
-    { "key": "plot-turn-1", "title": "Plot Turn 1", "guidance": "The first major change: the protagonist commits or is committed to a new direction.", "input": { "type": "longform", "required": true }, "produces": "point" },
-    { "key": "pinch-1", "title": "Pinch 1", "guidance": "The first pressure point: a reminder of the stakes or antagonist, before the midpoint.", "input": { "type": "longform", "required": true }, "produces": "point" },
-    { "key": "midpoint", "title": "Midpoint", "guidance": "The pivotal reversal: false victory or false defeat that changes the goal.", "input": { "type": "longform", "required": true }, "produces": "point" },
-    { "key": "pinch-2", "title": "Pinch 2", "guidance": "The second pressure point: stakes peak after the midpoint reversal.", "input": { "type": "longform", "required": true }, "produces": "point" },
-    { "key": "plot-turn-2", "title": "Plot Turn 2", "guidance": "The second major change: the protagonist reaches the final push toward the resolution.", "input": { "type": "longform", "required": true }, "produces": "point" },
-    { "key": "resolution", "title": "Resolution", "guidance": "The outcome: how the story's questions are answered and the world is left.", "input": { "type": "longform", "required": true }, "produces": "point" }
+    { "key": "hook", "title": "Hook", "guidance": "The compelling question or premise that pulls the reader in.", "example": "A retired locksmith is hired to open a door that has been sealed for forty years — and the client won't say whose it is.", "input": { "type": "longform", "required": true }, "produces": "point" },
+    { "key": "plot-turn-1", "title": "Plot Turn 1", "guidance": "The first major change: the protagonist commits or is committed to a new direction.", "example": "The hero commits to the job despite a warning, and the door opens onto an empty room.", "input": { "type": "longform", "required": true }, "produces": "point" },
+    { "key": "pinch-1", "title": "Pinch 1", "guidance": "The first pressure point: a reminder of the stakes or antagonist, before the midpoint.", "example": "The client vanishes, and a stranger photographs the hero leaving the empty room.", "input": { "type": "longform", "required": true }, "produces": "point" },
+    { "key": "midpoint", "title": "Midpoint", "guidance": "The pivotal reversal: false victory or false defeat that changes the goal.", "example": "The hero discovers the room was a decoy: the real prize was never inside the door.", "input": { "type": "longform", "required": true }, "produces": "point" },
+    { "key": "pinch-2", "title": "Pinch 2", "guidance": "The second pressure point: stakes peak after the midpoint reversal.", "example": "The stranger now holds the key's second half, and the hero's only ally has been threatened.", "input": { "type": "longform", "required": true }, "produces": "point" },
+    { "key": "plot-turn-2", "title": "Plot Turn 2", "guidance": "The second major change: the protagonist reaches the final push toward the resolution.", "example": "The hero abandons the prize and confronts the stranger to free their ally.", "input": { "type": "longform", "required": true }, "produces": "point" },
+    { "key": "resolution", "title": "Resolution", "guidance": "The outcome: how the story's questions are answered and the world is left.", "example": "The questions are answered, the door is finally locked for good, and the hero retires for real.", "input": { "type": "longform", "required": true }, "produces": "point" }
   ]
 }

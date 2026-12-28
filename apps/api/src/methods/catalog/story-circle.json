@@ -4,13 +4,13 @@
   "name": "Story Circle",
   "description": "Dan Harmon's eight-step narrative loop: a character goes from a familiar world into lack and back, changed.",
   "steps": [
-    { "key": "you", "title": "You", "guidance": "A character is in a zone of comfort and familiarity.", "input": { "type": "longform", "required": true }, "produces": "step" },
-    { "key": "need", "title": "Need", "guidance": "Something wants it, and a need opens.", "input": { "type": "longform", "required": true }, "produces": "step" },
-    { "key": "go", "title": "Go", "guidance": "The character enters an unfamiliar situation.", "input": { "type": "longform", "required": true }, "produces": "step" },
-    { "key": "search", "title": "Search", "guidance": "The character adapts, struggles, and works toward the need.", "input": { "type": "longform", "required": true }, "produces": "step" },
-    { "key": "find", "title": "Find", "guidance": "The character finds what they wanted — and pays for it.", "input": { "type": "longform", "required": true }, "produces": "step" },
-    { "key": "take", "title": "Take", "guidance": "The character pays the price for the find.", "input": { "type": "longform", "required": true }, "produces": "step" },
-    { "key": "return", "title": "Return", "guidance": "The character returns to their familiar situation.", "input": { "type": "longform", "required": true }, "produces": "step" },
-    { "key": "change", "title": "Change", "guidance": "Having crossed the circle, the character has changed.", "input": { "type": "longform", "required": true }, "produces": "step" }
+    { "key": "you", "title": "You", "guidance": "A character is in a zone of comfort and familiarity.", "example": "Mara sells flowers in the same market stall her mother used, content to keep the routine exactly as it was.", "input": { "type": "longform", "required": true }, "produces": "step" },
+    { "key": "need", "title": "Need", "guidance": "Something wants it, and a need opens.", "example": "She wants a garden of her own, but the only free plot is locked behind a bureaucratic wall.", "input": { "type": "longform", "required": true }, "produces": "step" },
+    { "key": "go", "title": "Go", "guidance": "The character enters an unfamiliar situation.", "example": "She takes a bus to the city office and steps into a world of forms, queues, and strangers.", "input": { "type": "longform", "required": true }, "produces": "step" },
+    { "key": "search", "title": "Search", "guidance": "The character adapts, struggles, and works toward the need.", "example": "She studies the rules, befriends a clerk, and tries three failed applications before one is accepted.", "input": { "type": "longform", "required": true }, "produces": "step" },
+    { "key": "find", "title": "Find", "guidance": "The character finds what they wanted — and pays for it.", "example": "She finally receives the plot — and discovers it is next to a noisy construction site.", "input": { "type": "longform", "required": true }, "produces": "step" },
+    { "key": "take", "title": "Take", "guidance": "The character pays the price for the find.", "example": "The site's owner demands a fee for quiet hours, and Mara must decide what the garden is worth.", "input": { "type": "longform", "required": true }, "produces": "step" },
+    { "key": "return", "title": "Return", "guidance": "The character returns to their familiar situation.", "example": "She goes back to the market stall, but now sells seedlings she grew herself.", "input": { "type": "longform", "required": true }, "produces": "step" },
+    { "key": "change", "title": "Change", "guidance": "Having crossed the circle, the character has changed.", "example": "The stall is the same, yet Mara runs it with new confidence, teaching neighbours to grow their own.", "input": { "type": "longform", "required": true }, "produces": "step" }
   ]
 }

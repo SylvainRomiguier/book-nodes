@@ -6,7 +6,7 @@ Spec: `SPEC-wizard-step-help.md`.
 
 ## Phase 1: Contract + catalog data
 
-## Task 1: `example` in the contract, `suggestWithAi` out, examples for all 46 steps
+## Task 1: [DONE] `example` in the contract, `suggestWithAi` out, examples for all 46 steps
 
 **Description:** Make `example` a required, non-blank field on
 `MethodStep` (domain) and `methodStepSchema` (shared zod), remove

@@ -66,9 +66,9 @@ describe("ScaffoldEngine contract", () => {
       name: "Synthetic Sixth",
       description: "Proves adding a method needs no engine change.",
       steps: [
-        { key: "one", title: "One", guidance: "g", input: { type: "text", required: true }, produces: "thing" },
-        { key: "two", title: "Two", guidance: "g", input: { type: "select", required: true, options: ["a", "b"] }, produces: "thing" },
-        { key: "three", title: "Three", guidance: "g", input: { type: "list", required: true } },
+        { key: "one", title: "One", guidance: "g", example: "Example.", input: { type: "text", required: true }, produces: "thing" },
+        { key: "two", title: "Two", guidance: "g", example: "Example.", input: { type: "select", required: true, options: ["a", "b"] }, produces: "thing" },
+        { key: "three", title: "Three", guidance: "g", example: "Example.", input: { type: "list", required: true } },
       ],
     });
   });
@@ -81,10 +81,10 @@ describe("ScaffoldEngine validation", () => {
     name: "M",
     description: "d",
     steps: [
-      { key: "title", title: "T", guidance: "g", input: { type: "text", required: true } },
-      { key: "pick", title: "P", guidance: "g", input: { type: "select", required: true, options: ["a", "b"] } },
-      { key: "items", title: "I", guidance: "g", input: { type: "list", required: true } },
-      { key: "optional", title: "O", guidance: "g", input: { type: "longform", required: false } },
+      { key: "title", title: "T", guidance: "g", example: "Example.", input: { type: "text", required: true } },
+      { key: "pick", title: "P", guidance: "g", example: "Example.", input: { type: "select", required: true, options: ["a", "b"] } },
+      { key: "items", title: "I", guidance: "g", example: "Example.", input: { type: "list", required: true } },
+      { key: "optional", title: "O", guidance: "g", example: "Example.", input: { type: "longform", required: false } },
     ],
   };
 
