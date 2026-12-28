@@ -121,7 +121,7 @@ into another.
 - `apps/web/test/scaffold.store.test.ts` (new) and/or a `ScaffoldView` component test
 **Estimated scope:** M
 
-## Task 4: Insert-at-cursor + `list` input for `snowflake/scene-list`
+## Task 4: [DONE] Insert-at-cursor + `list` input for `snowflake/scene-list`
 
 **Description:** Rename the candidate panel's "Use as answer" button to
 **"Insert suggestion"**: splice the suggestion at the focused

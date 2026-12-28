@@ -9,6 +9,7 @@ const scaffold = useScaffoldStore();
 const selectedMethod = ref("");
 const stepValue = ref<unknown>("");
 const suggestError = ref<string | null>(null);
+const answerField = ref<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null>(null);
 const suggestInFlight = ref(false);
 
 const bookId = computed(() => route.params.bookId as string);
@@ -30,10 +31,21 @@ async function start(): Promise<void> {
   await scaffold.start(bookId.value, selectedMethod.value);
 }
 
+function parseListInput(raw: string): string[] {
+  return raw.split("\n").map((line) => line.trim()).filter((line) => line.length > 0);
+}
+
+function isAnswerEmpty(): boolean {
+  if (step.value?.input.type === "list") return parseListInput(inputValue(stepValue.value)).length === 0;
+  return inputValue(stepValue.value) === "";
+}
+
 async function submitAnswer(): Promise<void> {
   if (step.value === null) return;
   suggestError.value = null;
-  await scaffold.answer(bookId.value, step.value.key, stepValue.value);
+  const value =
+    step.value.input.type === "list" ? parseListInput(inputValue(stepValue.value)) : stepValue.value;
+  await scaffold.answer(bookId.value, step.value.key, value);
   stepValue.value = "";
 }
 
@@ -59,8 +71,25 @@ watch(
   },
 );
 
-function useSuggestion(): void {
-  if (scaffold.lastSuggestion !== null) stepValue.value = scaffold.lastSuggestion;
+function insertSuggestion(): void {
+  const suggestion = scaffold.lastSuggestion;
+  if (suggestion === null || step.value === null) return;
+  const field = answerField.value;
+  const separator = step.value.input.type === "longform" || step.value.input.type === "list" ? "\n" : " ";
+  // Clicking this button blurs the field, so do not require focus: the
+  // caret position is retained on blur and still identifies the spot.
+  if (field !== null && "selectionStart" in field && typeof field.selectionStart === "number") {
+    field.setRangeText(suggestion, field.selectionStart, field.selectionEnd ?? field.selectionStart, "end");
+    stepValue.value = field.value;
+    field.focus();
+    return;
+  }
+  const current = inputValue(stepValue.value);
+  stepValue.value = current === "" ? suggestion : `${current}${separator}${suggestion}`;
+  if (field !== null && "setSelectionRange" in field) {
+    field.focus();
+    field.setSelectionRange(field.value.length, field.value.length);
+  }
 }
 
 function inputValue(v: unknown): string {
@@ -106,15 +135,24 @@ function inputValue(v: unknown): string {
 
         <label v-if="step.input.type === 'text'">
           Answer
-          <input :value="inputValue(stepValue)" @input="stepValue = ($event.target as HTMLInputElement).value" />
+          <input
+            ref="answerField"
+            :value="inputValue(stepValue)"
+            @input="stepValue = ($event.target as HTMLInputElement).value"
+          />
         </label>
-        <label v-else-if="step.input.type === 'longform'">
+        <label v-else-if="step.input.type === 'longform' || step.input.type === 'list'">
           Answer
-          <textarea :value="inputValue(stepValue)" rows="8" @input="stepValue = ($event.target as HTMLTextAreaElement).value" />
+          <textarea
+            ref="answerField"
+            :value="inputValue(stepValue)"
+            rows="8"
+            @input="stepValue = ($event.target as HTMLTextAreaElement).value"
+          />
         </label>
         <label v-else-if="step.input.type === 'select'">
           Answer
-          <select :value="inputValue(stepValue)" @change="stepValue = ($event.target as HTMLSelectElement).value">
+          <select ref="answerField" :value="inputValue(stepValue)" @change="stepValue = ($event.target as HTMLSelectElement).value">
             <option value="" disabled>Select…</option>
             <option v-for="opt in step.input.options ?? []" :key="opt" :value="opt">{{ opt }}</option>
           </select>
@@ -125,7 +163,7 @@ function inputValue(v: unknown): string {
           <button
             type="button"
             class="btn-primary"
-            :disabled="step.input.required && inputValue(stepValue) === ''"
+            :disabled="step.input.required && isAnswerEmpty()"
             @click="submitAnswer"
           >
             Save &amp; continue
@@ -138,7 +176,7 @@ function inputValue(v: unknown): string {
             AI candidate <span class="badge">suggestion</span>
           </h3>
           <p>{{ scaffold.lastSuggestion }}</p>
-          <button type="button" class="btn-primary" @click="useSuggestion">Use as answer</button>
+          <button type="button" class="btn-primary" @click="insertSuggestion">Insert suggestion</button>
         </div>
       </div>
     </div>
