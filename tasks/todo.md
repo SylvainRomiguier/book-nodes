@@ -42,7 +42,7 @@ non-blank, ≤ 280 characters, and no `suggestWithAi` key in any fixture.
 
 ## Phase 2: Ungated, context-aware suggestions (backend)
 
-## Task 2: Pure prompt builder + drop the `SuggestForStep` gate
+## Task 2: [DONE] Pure prompt builder + drop the `SuggestForStep` gate
 
 **Description:** Export a pure `buildStepSuggestionPrompt({ method, step,
 priorAnswers })` from `apps/api/src/application/methods/use-cases.ts`

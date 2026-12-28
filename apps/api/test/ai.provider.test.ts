@@ -153,7 +153,7 @@ describe("AI round-trips over HTTP against a mock server", () => {
       headers,
     });
     const { method } = await methodRes.json();
-    const aiStep = method.steps.find((s: { suggestWithAi?: boolean }) => s.suggestWithAi);
+    const aiStep = method.steps.find((s: { key: string }) => s.key === "opening-image");
     expect(aiStep).toBeDefined();
 
     const suggest = await app.inject({
