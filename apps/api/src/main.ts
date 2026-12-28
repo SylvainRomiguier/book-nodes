@@ -10,6 +10,7 @@ try {
 }
 import { buildContainer } from "./container.js";
 import { buildServer } from "./presentation/http/server.js";
+import { LmStudioProvider } from "./infrastructure/ai/lmstudio-provider.js";
 import { OpenAiCompatibleProvider } from "./infrastructure/ai/openai-compatible-provider.js";
 
 const config = loadEnv();
@@ -17,12 +18,21 @@ const container = buildContainer({
   databasePath: config.DATABASE_PATH,
   jwtSecret: resolveJwtSecret(config),
   migrationsDir: MIGRATIONS_DIR,
-  llm: new OpenAiCompatibleProvider({
-    baseUrl: config.AI_BASE_URL,
-    model: config.AI_MODEL,
-    apiKey: config.AI_API_KEY,
-    timeoutMs: config.AI_TIMEOUT_MS,
-  }),
+  llm:
+    config.AI_PROVIDER === "lmstudio"
+      ? new LmStudioProvider({
+          // The native API takes the server root, not the /v1 suffix.
+          baseUrl: config.AI_BASE_URL.replace(/\/v1\/?$/, ""),
+          model: config.AI_MODEL,
+          reasoning: config.AI_REASONING,
+          timeoutMs: config.AI_TIMEOUT_MS,
+        })
+      : new OpenAiCompatibleProvider({
+          baseUrl: config.AI_BASE_URL,
+          model: config.AI_MODEL,
+          apiKey: config.AI_API_KEY,
+          timeoutMs: config.AI_TIMEOUT_MS,
+        }),
 });
 
 const app = buildServer(container);
