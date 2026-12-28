@@ -121,7 +121,7 @@ describe("methods + scaffold HTTP surface", () => {
     await app.close();
   });
 
-  it("returns fake-provider suggestions only for suggestWithAi steps", async () => {
+  it("returns fake-provider suggestions for every step, including previously gated ones", async () => {
     const { app, container } = makeServer();
     const admin = await adminToken(container);
     const headers = { authorization: `Bearer ${admin}` };
@@ -149,13 +149,23 @@ describe("methods + scaffold HTTP surface", () => {
     expect(suggested.statusCode).toBe(200);
     expect((await suggested.json()).suggestion).toContain("[fake-suggestion]");
 
-    const unsupported = await app.inject({
+    // `setup` had no prompt and no suggestWithAi flag before this feature.
+    const previouslyGated = await app.inject({
       method: "POST",
       url: `/api/books/${bookId}/scaffold/suggest`,
       headers,
       payload: { stepKey: "setup" },
     });
-    expect(unsupported.statusCode).toBe(400);
+    expect(previouslyGated.statusCode).toBe(200);
+    expect((await previouslyGated.json()).suggestion).toContain("[fake-suggestion]");
+
+    const unknown = await app.inject({
+      method: "POST",
+      url: `/api/books/${bookId}/scaffold/suggest`,
+      headers,
+      payload: { stepKey: "no-such-step" },
+    });
+    expect(unknown.statusCode).toBe(404);
     await app.close();
   });
 

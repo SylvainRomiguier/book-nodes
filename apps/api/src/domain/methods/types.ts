@@ -10,6 +10,7 @@ export interface MethodStep {
   key: string;
   title: string;
   guidance: string;
+  example: string;
   prompt?: string;
   input: {
     type: StepInputType;
@@ -17,7 +18,6 @@ export interface MethodStep {
     required: boolean;
   };
   produces?: string;
-  suggestWithAi?: boolean;
 }
 
 export interface MethodDefinition {

@@ -5,6 +5,26 @@ import { join } from "node:path";
 import { loadCatalog } from "../src/methods/catalog/loader.js";
 import { CATALOG_DIR } from "../src/config/paths.js";
 
+describe("catalog step examples", () => {
+  it("every step of every shipped method has a non-blank example of at most 280 characters", () => {
+    for (const method of loadCatalog(CATALOG_DIR)) {
+      for (const step of method.steps) {
+        expect(step.example, `${method.slug}/${step.key}: example must be non-blank`).toBeTruthy();
+        expect(step.example.trim().length, `${method.slug}/${step.key}: example must be non-blank`).toBeGreaterThan(0);
+        expect(step.example.length, `${method.slug}/${step.key}: example must be at most 280 characters`).toBeLessThanOrEqual(280);
+      }
+    }
+  });
+
+  it("no fixture uses the removed suggestWithAi flag", () => {
+    for (const method of loadCatalog(CATALOG_DIR)) {
+      for (const step of method.steps) {
+        expect(step, `${method.slug}/${step.key}: suggestWithAi must be removed`).not.toHaveProperty("suggestWithAi");
+      }
+    }
+  });
+});
+
 describe("method catalog loader", () => {
   it("loads and validates the five shipped fixtures", () => {
     const methods = loadCatalog(CATALOG_DIR);
@@ -52,8 +72,8 @@ describe("method catalog loader", () => {
           name: "Dup",
           description: "x",
           steps: [
-            { key: "a", title: "A", guidance: "g", input: { type: "text", required: true } },
-            { key: "a", title: "A2", guidance: "g", input: { type: "text", required: true } },
+            { key: "a", title: "A", guidance: "g", example: "Example for A.", input: { type: "text", required: true } },
+            { key: "a", title: "A2", guidance: "g", example: "Example for A2.", input: { type: "text", required: true } },
           ],
         }),
       );

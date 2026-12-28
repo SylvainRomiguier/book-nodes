@@ -4,9 +4,9 @@
   "name": "Snowflake Method",
   "description": "Randy Ingermanson's progressive expansion: one sentence becomes a paragraph, a paragraph becomes a page, a page becomes a scene list.",
   "steps": [
-    { "key": "logline", "title": "Logline", "guidance": "One sentence: the hero, the problem, and the stakes.", "prompt": "Draft three one-sentence loglines for this story.", "input": { "type": "text", "required": true }, "produces": "logline", "suggestWithAi": true },
-    { "key": "paragraph", "title": "Paragraph", "guidance": "Expand the logline into one paragraph: setup, three surprises, and the ending.", "prompt": "Expand the logline into a single paragraph with setup, complications, and resolution.", "input": { "type": "longform", "required": true }, "produces": "paragraph", "suggestWithAi": true },
-    { "key": "page", "title": "Page", "guidance": "Expand the paragraph into a one-page synopsis, naming every major turn.", "input": { "type": "longform", "required": true }, "produces": "page" },
-    { "key": "scene-list", "title": "Scene List", "guidance": "One line per scene: who, where, what changes by the end of the scene.", "input": { "type": "list", "required": true }, "produces": "scene" }
+    { "key": "logline", "title": "Logline", "guidance": "One sentence: the hero, the problem, and the stakes.", "example": "A retired lighthouse keeper must relight the beacon before a storm strands a fishing fleet.", "prompt": "Draft three one-sentence loglines for this story.", "input": { "type": "text", "required": true }, "produces": "logline" },
+    { "key": "paragraph", "title": "Paragraph", "guidance": "Expand the logline into one paragraph: setup, three surprises, and the ending.", "example": "Setup: a quiet keeper tends a rusting lighthouse. Three surprises: the beacon fails, a rival claims the light, and the keeper's past surfaces. Ending: the keeper relights it with help from the very rival.", "prompt": "Expand the logline into a single paragraph with setup, complications, and resolution.", "input": { "type": "longform", "required": true }, "produces": "paragraph" },
+    { "key": "page", "title": "Page", "guidance": "Expand the paragraph into a one-page synopsis, naming every major turn.", "example": "One page expands the paragraph: the keeper's backstory, the rival's motive, the storm's timeline, and each major turn in order.", "input": { "type": "longform", "required": true }, "produces": "page" },
+    { "key": "scene-list", "title": "Scene List", "guidance": "One line per scene: who, where, what changes by the end of the scene.", "example": "Keeper finds the beacon dark and the spare lamp missing from the stores.", "input": { "type": "list", "required": true }, "produces": "scene" }
   ]
 }

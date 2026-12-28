@@ -4,6 +4,7 @@ import type { LlmProvider } from "../../domain/ai/llm-provider.js";
 import type {
   Artifact,
   MethodDefinition,
+  MethodStep,
   ScaffoldSession,
   StepAnswer,
 } from "../../domain/methods/types.js";
@@ -12,7 +13,8 @@ import type {
   ScaffoldRepository,
 } from "../../domain/methods/ports.js";
 import type { ScaffoldEngine } from "../../domain/methods/scaffold-engine.js";
-import { DomainInvariantError, NotFoundError } from "../../domain/errors.js";
+import type { LlmRequest } from "../../domain/ai/llm-provider.js";
+import { NotFoundError } from "../../domain/errors.js";
 
 /** Reads the catalog; methods are data, so this is a pass-through. */
 export class ListMethods {
@@ -93,8 +95,33 @@ export class GetScaffoldState {
 }
 
 /**
+ * Builds the LLM request for a step suggestion. Pure: no I/O, so the prompt
+ * rules are unit-testable. The explicit `prompt` wins verbatim; otherwise
+ * the instruction is derived from the step's title, guidance, and input
+ * kind. Prior answers (already filtered by the caller to preceding steps
+ * in method order) are appended as context.
+ */
+export function buildStepSuggestionPrompt(input: {
+  method: MethodDefinition;
+  step: MethodStep;
+  priorAnswers: Array<{ title: string; value: unknown }>;
+}): LlmRequest["messages"] {
+  const instruction =
+    input.step.prompt ??
+    `Write a candidate answer for the "${input.step.title}" step of the "${input.method.name}" method. Guidance: ${input.step.guidance} Input kind: ${input.step.input.type}.` +
+      (input.step.input.type === "list" ? " Return one item per line." : "");
+  const context = input.priorAnswers
+    .map((a) => `${a.title}: ${Array.isArray(a.value) ? a.value.join("; ") : String(a.value)}`)
+    .join("\n");
+  return [
+    { role: "system", content: "You are a fiction-structure assistant. Produce one candidate, never final prose." },
+    { role: "user", content: context === "" ? instruction : `${instruction}\n\nEarlier answers:\n${context}` },
+  ];
+}
+
+/**
  * AI suggestions are candidates, never accepted output: this use case only
- * returns text for steps explicitly marked `suggestWithAi`.
+ * returns text; the writer decides whether to use it.
  */
 export class SuggestForStep {
   constructor(
@@ -110,21 +137,15 @@ export class SuggestForStep {
     if (method === undefined) throw new NotFoundError("Method");
     const step = method.steps.find((s) => s.key === input.stepKey);
     if (step === undefined) throw new NotFoundError("Step");
-    if (!step.suggestWithAi) {
-      throw new DomainInvariantError("This step does not support AI suggestion");
-    }
-
+    const stepIndex = method.steps.findIndex((s) => s.key === input.stepKey);
+    const priorAnswers = session.answers
+      .filter((answer) => method.steps.findIndex((s) => s.key === answer.stepKey) < stepIndex)
+      .map((answer) => ({
+        title: method.steps.find((s) => s.key === answer.stepKey)?.title ?? answer.stepKey,
+        value: answer.value,
+      }));
     const response = await this.llm.complete({
-      messages: [
-        {
-          role: "system",
-          content: "You are a fiction-structure assistant. Produce one candidate, never final prose.",
-        },
-        {
-          role: "user",
-          content: `Method: ${method.name}\nStep: ${step.title}\nGuidance: ${step.guidance}\n${step.prompt ?? ""}`,
-        },
-      ],
+      messages: buildStepSuggestionPrompt({ method, step, priorAnswers }),
     });
     return response.content;
   }

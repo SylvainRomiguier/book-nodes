@@ -1,148 +1,114 @@
-# Implementation Plan: book-nodes
+# Implementation Plan: Wizard step help — AI suggestion on every step + example per step
 
-**Status:** approved specs → this plan pending owner review.
-**Specs:** `SPEC.md`, `SPEC-identity.md`, `SPEC-books.md`, `SPEC-methods.md`,
-`SPEC-binder.md`, `SPEC-ai-assist.md`, `SPEC-web.md`.
-**Map:** `CAPABILITY-MAP.md` (build order: identity → books → methods →
-binder → ai-assist → web).
+**Status:** pending owner review. Plan only — no code changed.
+**Spec:** `SPEC-wizard-step-help.md` (proposed, pending owner review).
+**Supersedes:** the MVP plan, archived unchanged at `tasks/archive/plan.md` /
+`tasks/archive/todo.md` (Checkpoint H was checked; some acceptance boxes there
+were stale, which is why it was archived rather than edited).
 
 ## Overview
 
-A Scrivener-like novel-writing app for a small trusted group: admin-created
-accounts via one-time invite links, JWT auth, per-user isolated books,
-data-driven story-structure method scaffolds, a hierarchical binder, and
-assistive-only AI via an OpenAI-compatible provider (LM Studio first).
-pnpm workspaces monorepo: `apps/api` (Fastify, hexagonal), `apps/web`
-(Vue 3), `packages/shared` (DTOs + zod).
+Every one of the 46 catalog steps (15 Save the Cat, 12 Hero's Journey,
+8 Story Circle, 7 Seven-Point, 4 Snowflake) currently offers an AI
+suggestion only when flagged `suggestWithAi` — 7 steps do, 39 don't — and
+no step shows an example of the expected answer shape. This feature adds a
+required static `example` to every step, removes the `suggestWithAi` gate so
+`Suggest with AI` works on every step (deriving a prompt from title +
+guidance + input kind, with prior answers as context), renders the example
+in the wizard, and makes inserting a suggestion splice at the caret instead
+of overwriting. It also fixes the prerequisite gap that `list` steps
+(Snowflake `scene-list`) have no input at all. AI stays assistive: nothing
+is pre-filled or auto-accepted.
+
+## Dependency graph
+
+```text
+packages/shared methodStepSchema ──► apps/api catalog loader (boot validation)
+        │                                    │
+        └──► MethodStep (domain type) ──► ScaffoldView renders step.example
+                                               │
+apps/api/src/methods/catalog/*.json (46 examples)
+        │
+        └──► catalog contract test (≤280 chars, non-blank, no suggestWithAi)
+                                               │
+SuggestForStep ──► buildStepSuggestionPrompt (pure, application layer)
+  uses session.answers (already persisted)     │
+        │                                      │
+        └──► HTTP suggest (ungated, 404s kept) ──► ScaffoldView Suggest button
+                                               │
+apps/web store: clear lastSuggestion ──────────┘
+```
+
+Shared contract and catalog data are the foundation: the loader validates
+every fixture at boot, so the `example` requirement cannot land before the
+46 examples exist. The prompt builder is independent of the catalog data
+except through the `MethodStep` type. The web slice consumes both the new
+DTO field and the ungated suggest endpoint.
 
 ## Architecture decisions
 
-1. **Hexagonal layering, enforced by dependency direction:**
-   `presentation → application → domain`; `infrastructure` implements domain
-   ports. The domain layer imports nothing from frameworks or drivers.
-2. **No ORM.** Hand-written, portable SQL inside repository adapters
-   (SQLite now; the same SQL must run on Postgres with type-name changes).
-   Migrations are numbered `.sql` files in `apps/api/migrations/`.
-3. **UUIDs generated in the domain** (not by the database); timestamps are
-   ISO-8601 UTC strings. Both portable across engines.
-4. **Auth:** argon2id password hashing; JWT HS256 via `jose`; secret from
-   env with fail-fast at boot when `NODE_ENV=production`; 24h expiry, no
-   refresh for MVP. The UserId always comes from the verified token.
-5. **Invite flow:** admin creates one-time invite tokens (hash stored only,
-   7-day expiry); the link is sent manually via email, out of band. No public
-   registration route exists.
-6. **Methods are data.** Five catalog fixtures (JSON) interpreted by a single
-   method-agnostic `ScaffoldEngine`. A contract test runs the engine against
-   every catalog method; adding a fixture must pass it unchanged.
-7. **`LlmProvider` port defined early** (task 3) so `methods`/`binder` can
-   depend on it type-only with a fake provider in tests; the real
-   OpenAI-compatible adapter lands with the `ai-assist` module (task 15).
-8. **Shared contracts live in `packages/shared`** (DTO types + zod schemas),
-   consumed by both apps so contracts cannot drift silently.
-9. **AI is assistive:** every LLM call is user-initiated; output is a
-   candidate the user explicitly accepts. No background generation exists.
-10. **SQLite ops:** WAL mode + busy timeout; `DATABASE_PATH` env var; backups
-    are manual (owner copies the file).
+1. **Methods stay data.** `example` lives in the JSON fixtures; prompt
+   derivation lives in a pure, exported `buildStepSuggestionPrompt` in the
+   application layer (unit-testable without I/O). No domain-engine change,
+   no method-specific code.
+2. **No new port, route, DTO, or container change.** `SuggestForStep`
+   keeps its signature, `userId`/`bookId` scoping, and 404s; only the
+   `DomainInvariantError` gate goes (remove the now-unused import).
+   Prior-answer context is filtered by *method order* (index of the step in
+   `method.steps`), not answer-arrival order, and never includes the
+   current or later steps, or answers from another book/session.
+3. **`example` enforcement is two-layered:** the shared zod schema makes it
+   required and rejects missing/blank values (so the loader fails boot
+   loudly, like a missing title); the catalog contract test additionally
+   enforces the ≤ 280-character bar and non-blank content for all five
+   shipped methods. The domain `MethodStep` type gains `example: string`
+   and loses `suggestWithAi?: boolean`.
+4. **Insert, don't overwrite.** The candidate panel's button becomes
+   "Insert suggestion", splicing at the focused field's caret via
+   `selectionStart`/`selectionEnd` + `setRangeText`, appending (space for
+   `text`, newline for `longform`/`list`) when unfocused. The example is
+   never a `placeholder`, never written into `stepValue`, and never counts
+   toward the required-answer check.
+5. **Stale suggestions cleared on answer and on step change.** Clearing in
+   `store.answer()` covers the normal advance; a watcher on `step.key` in
+   the view covers other transitions (e.g. reload onto a different step).
 
 ## Task list
 
 Full task blocks (acceptance criteria, verification, files, sizes) live in
 `tasks/todo.md`. Ordered index:
 
-### Phase 0: Skeleton
-- [ ] Task 1: Monorepo skeleton + API hello-world
-- [ ] Task 2: Web skeleton + shared package + dev proxy
+### Phase 1: Contract + catalog data
+- [ ] Task 1: `example` in the contract, `suggestWithAi` out, examples for all 46 steps
 
-### Checkpoint A: Skeleton (after tasks 1-2)
-- [ ] `pnpm install && pnpm build && pnpm lint && pnpm typecheck && pnpm test` all green
-- [ ] `pnpm dev` serves API on :3000 and web on :5173 with `/api` proxied
+### Phase 2: Ungated, context-aware suggestions (backend)
+- [ ] Task 2: Pure prompt builder + drop the `SuggestForStep` gate
 
-### Phase 1: identity
-- [ ] Task 3: `LlmProvider` port + fake provider (test double)
-- [ ] Task 4: identity domain + use cases + unit tests
-- [ ] Task 5: identity adapters (argon2, jose, SQLite, migration 001) + integration tests
-- [ ] Task 6: identity HTTP surface + auth middleware + `create-admin` CLI
+### Checkpoint: Backend
+- [ ] `pnpm --filter @book-nodes/api test`, `pnpm lint`, `pnpm typecheck` green
+- [ ] HTTP suggest returns 200 for a previously gated step; unknown `stepKey` → 404
 
-### Checkpoint B: identity (after task 6)
-- [ ] Invite → accept → login → admin-only routes flow passes HTTP tests
-- [ ] Cross-user isolation test present (A's token cannot touch B's data)
-- [ ] No public registration route (404)
+### Phase 3: Wizard presentation
+- [ ] Task 3: Example block, Suggest on every step, stale-suggestion clearing
+- [ ] Task 4: Insert-at-cursor + `list` input for `snowflake/scene-list`
 
-### Phase 2: books
-- [ ] Task 7: books domain + use cases + unit tests
-- [ ] Task 8: books SQLite repository + migration 002 + CRUD tests
-
-### Checkpoint C: books (after task 8)
-- [ ] Multiple books persist across restarts (temp DB file)
-- [ ] Cross-user access returns 404
-
-### Phase 3: methods
-- [ ] Task 9: method catalog fixtures + types + loader
-- [ ] Task 10: `ScaffoldEngine` + contract test over all five methods
-- [ ] Task 11: scaffold HTTP surface + AI-suggestion endpoint (fake provider)
-
-### Checkpoint D: methods (after task 11)
-- [ ] A Save the Cat scaffold completes end-to-end over HTTP, producing 15 beats
-- [ ] Contract test passes for all five catalog methods unchanged
-
-### Phase 4: binder
-- [ ] Task 12: binder domain (tree rules, cycles, cascade) + unit tests
-- [ ] Task 13: binder repository + HTTP surface + tests
-- [ ] Task 14: AI text-action endpoint (generate/continue/rewrite/critique)
-
-### Checkpoint E: binder (after task 14)
-- [ ] Nested folders, reorder, cascade delete persist; cycles rejected
-- [ ] AI actions return candidates only on explicit request
-
-### Phase 5: ai-assist (real adapter)
-- [ ] Task 15: `OpenAiCompatibleProvider` + env config + contract tests vs two mocks
-
-### Checkpoint F: ai-assist (after task 15)
-- [ ] Request/response round-trip works against a mock OpenAI-compatible server
-- [ ] Provider swap is config-only (verified by contract test)
-- [ ] Manual check against local LM Studio documented in README
-
-### Phase 6: web
-- [ ] Task 16: auth flow UI (login, accept-invite, token store, router guard)
-- [ ] Task 17: books list + create UI
-- [ ] Task 18: binder tree UI (display, rename, reorder, move, delete)
-- [ ] Task 19: method scaffold wizard UI
-- [ ] Task 20: manuscript editor + AI actions panel
-
-### Checkpoint G: web (after task 20)
-- [ ] Full happy path in a browser: login → book → scaffold → write → AI suggestion accepted
-- [ ] A schema change in `packages/shared` breaks both apps' builds until reconciled
-
-### Phase 7: Ship
-- [ ] Task 21: README quickstart + `.env.example` + `pnpm start` scripts
-
-### Checkpoint H: Complete
-- [ ] All module acceptance criteria met (`SPEC-*.md`)
-- [ ] Project-wide success criteria 1-5 met (`SPEC.md`)
-- [ ] Ready for owner review
+### Checkpoint: Complete
+- [ ] `pnpm lint && pnpm test && pnpm typecheck` green
+- [ ] Headless-Chrome visual check: wizard with example block + suggestion flow on one explicit-prompt step and one derived-prompt step
 
 ## Risks and mitigations
 
 | Risk | Impact | Mitigation |
 |------|--------|------------|
-| SQLite write contention under concurrent users | Med | WAL mode + busy timeout; small trusted group; manual backups via `DATABASE_PATH`; portable SQL keeps the Postgres path open |
-| Method catalog data drifts from what the engine expects | Med | Contract test runs the engine against every fixture; a new method must pass unchanged |
-| JWT secret leaked or missing in prod | High | Env-only secret; fail-fast boot when `NODE_ENV=production`; never logged |
-| Web editor scope creep (rich text) | Med | MVP is plain textarea + markdown; rich editor is an open future decision |
-| Cross-user data leakage | High | Isolation integration test per module; repository contracts take `userId` |
-| Workspace version drift / hoisting surprises | Low | Committed lockfile; pinned versions; `workspace:*` protocol |
-| LM Studio unavailable during development | Low | Fake provider in all automated tests; manual check documented, never blocking |
-
-## Parallelization opportunities
-
-- **Sequential (must):** migrations, shared contract changes, anything touching
-  `packages/shared` or the domain ports.
-- **Safe to parallelize once Checkpoint B passes:** books vs methods vs binder
-  domain work (separate modules, independent tests) — but the HTTP contracts
-  should be agreed first (they are, in the specs).
-- **Needs coordination:** web tasks 16-20 all consume the API contracts; build
-  them after the corresponding module checkpoints, in order.
+| 46 hand-written examples drift past the 280-char bar or read as story content instead of shape | Med | Contract test enforces ≤ 280 + non-blank on every step; spec bar: generic shape illustration, one example line only for `list` steps |
+| Caret handling (`selectionStart`/`setRangeText`) is hard to exercise in jsdom | Med | Store/component tests for what is testable; the spec's fallback applies — the splice behaviour is then covered by the mandatory headless-Chrome visual check and the spec is updated to say so |
+| Prior-answer context leaks across books/sessions or includes current/future answers | High | Filter strictly by method-order index against the current session's answers; unit tests assert exclusion of current/future answers and `; `-joined list values; `userId`/`bookId` scoping unchanged |
+| Removing `suggestWithAi` breaks a missed consumer (e.g. `ai.provider.test.ts` selects its step by the flag) | Med | `grep -rn suggestWithAi apps packages` (excluding `dist/`) must be empty when done; Task 2 updates the two test sites |
+| Example block accidentally pre-fills or satisfies required checks | Med | Acceptance criteria assert `stepValue` stays empty and Save stays disabled with only an example shown |
 
 ## Open questions
 
-None — all resolved 2026-12-25 (see `SPEC.md` → Resolved decisions).
+None — all decisions (280-char bar, `suggestWithAi` removal, "Insert
+suggestion" label, insert-at-cursor, derived prompts with prior answers)
+are recorded in `SPEC-wizard-step-help.md` (owner, 2026-12-27). Reopening
+any of them needs owner approval.

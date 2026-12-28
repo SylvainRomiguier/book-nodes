@@ -13,6 +13,7 @@ export const methodStepSchema = z.object({
   key: z.string().min(1),
   title: z.string().min(1),
   guidance: z.string(),
+  example: z.string().trim().min(1),
   prompt: z.string().optional(),
   input: z.object({
     type: z.enum(["text", "longform", "list", "select"]),
@@ -20,7 +21,6 @@ export const methodStepSchema = z.object({
     required: z.boolean(),
   }),
   produces: z.string().min(1).optional(),
-  suggestWithAi: z.boolean().optional(),
 });
 export type MethodStepDto = z.infer<typeof methodStepSchema>;
 

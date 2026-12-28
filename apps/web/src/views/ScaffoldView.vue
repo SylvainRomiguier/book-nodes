@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, computed } from "vue";
+import { onMounted, ref, computed, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useScaffoldStore } from "../stores/scaffold";
 import { api } from "../api/client";
@@ -9,6 +9,8 @@ const scaffold = useScaffoldStore();
 const selectedMethod = ref("");
 const stepValue = ref<unknown>("");
 const suggestError = ref<string | null>(null);
+const answerField = ref<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null>(null);
+const suggestInFlight = ref(false);
 
 const bookId = computed(() => route.params.bookId as string);
 const step = computed(() => scaffold.currentStep);
@@ -29,25 +31,65 @@ async function start(): Promise<void> {
   await scaffold.start(bookId.value, selectedMethod.value);
 }
 
+function parseListInput(raw: string): string[] {
+  return raw.split("\n").map((line) => line.trim()).filter((line) => line.length > 0);
+}
+
+function isAnswerEmpty(): boolean {
+  if (step.value?.input.type === "list") return parseListInput(inputValue(stepValue.value)).length === 0;
+  return inputValue(stepValue.value) === "";
+}
+
 async function submitAnswer(): Promise<void> {
   if (step.value === null) return;
   suggestError.value = null;
-  await scaffold.answer(bookId.value, step.value.key, stepValue.value);
+  const value =
+    step.value.input.type === "list" ? parseListInput(inputValue(stepValue.value)) : stepValue.value;
+  await scaffold.answer(bookId.value, step.value.key, value);
   stepValue.value = "";
 }
 
 async function suggest(): Promise<void> {
   if (step.value === null) return;
   suggestError.value = null;
+  suggestInFlight.value = true;
   try {
     await scaffold.suggest(bookId.value, step.value.key);
   } catch (e) {
     suggestError.value = (e as Error).message;
+  } finally {
+    suggestInFlight.value = false;
   }
 }
 
-function useSuggestion(): void {
-  if (scaffold.lastSuggestion !== null) stepValue.value = scaffold.lastSuggestion;
+// A candidate belongs to the step it was requested for; never carry it
+// into another step.
+watch(
+  () => step.value?.key,
+  () => {
+    scaffold.lastSuggestion = null;
+  },
+);
+
+function insertSuggestion(): void {
+  const suggestion = scaffold.lastSuggestion;
+  if (suggestion === null || step.value === null) return;
+  const field = answerField.value;
+  const separator = step.value.input.type === "longform" || step.value.input.type === "list" ? "\n" : " ";
+  // Clicking this button blurs the field, so do not require focus: the
+  // caret position is retained on blur and still identifies the spot.
+  if (field !== null && "selectionStart" in field && typeof field.selectionStart === "number") {
+    field.setRangeText(suggestion, field.selectionStart, field.selectionEnd ?? field.selectionStart, "end");
+    stepValue.value = field.value;
+    field.focus();
+    return;
+  }
+  const current = inputValue(stepValue.value);
+  stepValue.value = current === "" ? suggestion : `${current}${separator}${suggestion}`;
+  if (field !== null && "setSelectionRange" in field) {
+    field.focus();
+    field.setSelectionRange(field.value.length, field.value.length);
+  }
 }
 
 function inputValue(v: unknown): string {
@@ -86,29 +128,42 @@ function inputValue(v: unknown): string {
         <h2>{{ step.title }}</h2>
         <p class="guidance">{{ step.guidance }}</p>
         <p v-if="step.prompt" class="prompt">{{ step.prompt }}</p>
+        <div class="example">
+          <h3>Example</h3>
+          <p>{{ step.example }}</p>
+        </div>
 
         <label v-if="step.input.type === 'text'">
           Answer
-          <input :value="inputValue(stepValue)" @input="stepValue = ($event.target as HTMLInputElement).value" />
+          <input
+            ref="answerField"
+            :value="inputValue(stepValue)"
+            @input="stepValue = ($event.target as HTMLInputElement).value"
+          />
         </label>
-        <label v-else-if="step.input.type === 'longform'">
+        <label v-else-if="step.input.type === 'longform' || step.input.type === 'list'">
           Answer
-          <textarea :value="inputValue(stepValue)" rows="8" @input="stepValue = ($event.target as HTMLTextAreaElement).value" />
+          <textarea
+            ref="answerField"
+            :value="inputValue(stepValue)"
+            rows="8"
+            @input="stepValue = ($event.target as HTMLTextAreaElement).value"
+          />
         </label>
         <label v-else-if="step.input.type === 'select'">
           Answer
-          <select :value="inputValue(stepValue)" @change="stepValue = ($event.target as HTMLSelectElement).value">
+          <select ref="answerField" :value="inputValue(stepValue)" @change="stepValue = ($event.target as HTMLSelectElement).value">
             <option value="" disabled>Select…</option>
             <option v-for="opt in step.input.options ?? []" :key="opt" :value="opt">{{ opt }}</option>
           </select>
         </label>
 
         <div class="actions">
-          <button v-if="step.suggestWithAi" type="button" @click="suggest">Suggest with AI</button>
+          <button type="button" :disabled="suggestInFlight" @click="suggest">Suggest with AI</button>
           <button
             type="button"
             class="btn-primary"
-            :disabled="step.input.required && inputValue(stepValue) === ''"
+            :disabled="step.input.required && isAnswerEmpty()"
             @click="submitAnswer"
           >
             Save &amp; continue
@@ -121,7 +176,7 @@ function inputValue(v: unknown): string {
             AI candidate <span class="badge">suggestion</span>
           </h3>
           <p>{{ scaffold.lastSuggestion }}</p>
-          <button type="button" class="btn-primary" @click="useSuggestion">Use as answer</button>
+          <button type="button" class="btn-primary" @click="insertSuggestion">Insert suggestion</button>
         </div>
       </div>
     </div>
@@ -155,6 +210,23 @@ function inputValue(v: unknown): string {
   box-shadow: var(--bn-shadow-inset);
   font-style: italic;
   color: var(--bn-text-muted);
+}
+.example {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  background: var(--bn-inset);
+  border-radius: var(--bn-radius-md);
+  box-shadow: var(--bn-shadow-inset);
+  color: var(--bn-text-muted);
+}
+.example h3 {
+  margin: 0 0 0.25rem;
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.example p {
+  margin: 0;
 }
 .candidate {
   border-left: 3px solid var(--bn-sage);

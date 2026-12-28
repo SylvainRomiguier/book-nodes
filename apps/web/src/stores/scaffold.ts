@@ -26,6 +26,7 @@ export const useScaffoldStore = defineStore("scaffold", {
       this.methods = await api.listMethods();
     },
     async start(bookId: string, methodSlug: string): Promise<void> {
+      this.lastSuggestion = null;
       await api.startScaffold(bookId, methodSlug);
       this.method = this.methods.find((m) => m.slug === methodSlug) ?? null;
       const state = await api.getScaffoldState(bookId);
@@ -36,6 +37,9 @@ export const useScaffoldStore = defineStore("scaffold", {
       this.session = await api.answerStep(bookId, stepKey, value);
       const state = await api.getScaffoldState(bookId);
       this.answers = state.answers;
+      // The candidate belonged to the step just answered; the next step
+      // must not inherit it.
+      this.lastSuggestion = null;
     },
     async suggest(bookId: string, stepKey: string): Promise<string> {
       this.lastSuggestion = await api.suggestStep(bookId, stepKey);
