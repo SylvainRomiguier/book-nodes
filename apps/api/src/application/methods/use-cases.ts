@@ -14,6 +14,8 @@ import type {
 } from "../../domain/methods/ports.js";
 import type { ScaffoldEngine } from "../../domain/methods/scaffold-engine.js";
 import type { LlmRequest } from "../../domain/ai/llm-provider.js";
+import { BinderItem } from "../../domain/binder/binder-item.js";
+import type { BinderRepository } from "../../domain/binder/ports.js";
 import { NotFoundError } from "../../domain/errors.js";
 
 /** Reads the catalog; methods are data, so this is a pass-through. */
@@ -58,6 +60,7 @@ export class AnswerStep {
     private readonly engine: ScaffoldEngine,
     private readonly catalog: MethodDefinition[],
     private readonly clock: Clock,
+    private readonly skeleton: MaterializeSkeleton,
   ) {}
 
   async execute(input: {
@@ -74,8 +77,78 @@ export class AnswerStep {
     const produced = this.engine.answer(session, method, input.stepKey, input.value, this.clock.now());
     await this.scaffold.save(session);
     for (const artifact of produced) await this.artifacts.save(artifact, session.id);
+    // The completion moment is the only place the skeleton becomes binder
+    // material: one document per step, so the wizard's output is writable.
+    if (session.status === "completed") {
+      await this.skeleton.execute({
+        userId: input.userId,
+        bookId: input.bookId,
+        method,
+        session,
+        produced,
+      });
+    }
     return { session, artifacts: produced };
   }
+}
+
+/**
+ * Materializes a completed scaffold session into the binder: one document per
+ * method step, in step order, at the binder root. Each document is linked back
+ * to its step artifact via `sourceArtifactId` when the step produces one.
+ *
+ * Runs at most once per session: the engine rejects answers against a
+ * completed session, so completion cannot be re-triggered through AnswerStep.
+ */
+export class MaterializeSkeleton {
+  constructor(
+    private readonly binder: BinderRepository,
+    private readonly clock: Clock,
+  ) {}
+
+  async execute(input: {
+    userId: string;
+    bookId: string;
+    method: MethodDefinition;
+    session: ScaffoldSession;
+    produced: Artifact[];
+  }): Promise<BinderItem[]> {
+    const roots = (await this.binder.listByBook(input.userId, input.bookId)).filter(
+      (item) => item.parentId === null,
+    );
+    let order = roots.reduce((max, item) => Math.max(max, item.order), 0);
+    const artifactByStep = new Map(
+      input.produced.map((artifact) => [artifact.methodStepKey, artifact]),
+    );
+    const created: BinderItem[] = [];
+    for (const step of input.method.steps) {
+      const answer = input.session.answers.find((a) => a.stepKey === step.key);
+      const now = this.clock.now();
+      const item = BinderItem.create({
+        id: crypto.randomUUID(),
+        bookId: input.bookId,
+        userId: input.userId,
+        parentId: null,
+        kind: "document",
+        title: step.title,
+        order: ++order,
+        now,
+      });
+      item.setContent(serializeAnswerValue(answer?.value), now);
+      const artifact = artifactByStep.get(step.key);
+      if (artifact !== undefined) item.linkSourceArtifact(artifact.id, now);
+      await this.binder.save(item);
+      created.push(item);
+    }
+    return created;
+  }
+}
+
+/** Renders a step answer as document text: strings verbatim, lists one per line. */
+function serializeAnswerValue(value: unknown): string | null {
+  if (value === undefined || value === null) return null;
+  if (Array.isArray(value)) return value.map((item) => String(item)).join("\n");
+  return String(value);
 }
 
 export class GetScaffoldState {

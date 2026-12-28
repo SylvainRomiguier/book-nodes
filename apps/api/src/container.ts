@@ -36,6 +36,7 @@ import {
   AnswerStep,
   GetScaffoldState,
   ListMethods,
+  MaterializeSkeleton,
   StartScaffold,
   SuggestForStep,
 } from "./application/methods/use-cases.js";
@@ -126,6 +127,7 @@ export function buildContainer(config: ContainerConfig): Container {
   const artifactRepo = new SqliteArtifactRepository(db);
   const llm: LlmProvider = config.llm ?? new FakeLlmProvider();
   const binder = new SqliteBinderRepository(db);
+  const skeleton = new MaterializeSkeleton(binder, clock);
 
   return {
     db,
@@ -153,7 +155,7 @@ export function buildContainer(config: ContainerConfig): Container {
     llm,
     listMethods: new ListMethods(catalog),
     startScaffold: new StartScaffold(books, scaffoldRepo, engine, catalog, clock),
-    answerStep: new AnswerStep(scaffoldRepo, artifactRepo, engine, catalog, clock),
+    answerStep: new AnswerStep(scaffoldRepo, artifactRepo, engine, catalog, clock, skeleton),
     getScaffoldState: new GetScaffoldState(scaffoldRepo, artifactRepo),
     suggestForStep: new SuggestForStep(llm, catalog, scaffoldRepo),
     binder,
