@@ -106,4 +106,25 @@ export const scaffoldStartResponseSchema = z.object({ session: scaffoldSessionSc
 
 export const suggestionResponseSchema = z.object({ suggestion: z.string() });
 export const aiCandidateResponseSchema = z.object({ candidate: z.string() });
+
+/** AI text actions over a binder item; `expand` is the length-controlled one. */
+export const AI_TEXT_ACTIONS = ["generate", "continue", "rewrite", "critique", "expand"] as const;
+export type AiTextActionDto = (typeof AI_TEXT_ACTIONS)[number];
+export const aiActionRequestSchema = z
+  .object({
+    action: z.enum(AI_TEXT_ACTIONS),
+    selection: z.string().optional(),
+    /** Word target for `expand` only; 25–5000, default 300. */
+    targetWords: z.number().int().min(25).max(5000).optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.targetWords !== undefined && value.action !== "expand") {
+      ctx.addIssue({
+        code: "custom",
+        path: ["targetWords"],
+        message: "targetWords is only allowed with the expand action",
+      });
+    }
+  });
+export type AiActionRequestDto = z.infer<typeof aiActionRequestSchema>;
 export const methodsResponseSchema = z.object({ methods: z.array(methodDefinitionSchema) });

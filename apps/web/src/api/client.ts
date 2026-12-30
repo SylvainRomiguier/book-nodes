@@ -11,6 +11,7 @@ import {
   scaffoldStartResponseSchema,
   suggestionResponseSchema,
   aiCandidateResponseSchema,
+  type AiTextActionDto,
   methodsResponseSchema,
   type BookDto,
   type BinderItemDto,
@@ -156,9 +157,15 @@ export const api = {
     request(`/binder/items/${id}${cascade ? "?cascade=true" : ""}`, { method: "DELETE" }, (): void => undefined),
 
   // ai assist (candidate only; applying is an explicit save elsewhere)
-  aiAction: (itemId: string, action: "generate" | "continue" | "rewrite" | "critique", selection?: string): Promise<string> =>
-    request(`/binder/items/${itemId}/ai`, { method: "POST", body: JSON.stringify({ action, selection }) }, (d) =>
-      aiCandidateResponseSchema.parse(d).candidate,
+  aiAction: (
+    itemId: string,
+    action: AiTextActionDto,
+    options: { selection?: string; targetWords?: number } = {},
+  ): Promise<string> =>
+    request(
+      `/binder/items/${itemId}/ai`,
+      { method: "POST", body: JSON.stringify({ action, ...options }) },
+      (d) => aiCandidateResponseSchema.parse(d).candidate,
     ),
 };
 

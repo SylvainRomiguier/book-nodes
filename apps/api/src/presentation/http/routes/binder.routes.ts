@@ -3,6 +3,7 @@ import type { FastifyInstance } from "fastify";
 import type { Container } from "../../../container.js";
 import { makeAuthenticateHook } from "../hooks.js";
 import { BINDER_ITEM_KINDS, type BinderItemKind } from "../../../domain/binder/binder-item.js";
+import { aiActionRequestSchema } from "@book-nodes/shared";
 
 const createSchema = z.object({
   parentId: z.string().min(1).nullish(),
@@ -15,10 +16,8 @@ const updateSchema = z.object({
 });
 const moveSchema = z.object({ parentId: z.string().min(1).nullish() });
 const reorderSchema = z.object({ position: z.coerce.number().int().positive() });
-const aiSchema = z.object({
-  action: z.enum(["generate", "continue", "rewrite", "critique"]),
-  selection: z.string().optional(),
-});
+// Shared with the web client so wire shape and validation live in one place.
+const aiSchema = aiActionRequestSchema;
 
 /** Wire shape for a binder item; the domain entity is never sent as-is. */
 interface BinderItemWire {
@@ -133,6 +132,7 @@ export function binderRoutes(app: FastifyInstance, container: Container): void {
       itemId: req.params.id,
       action: body.action,
       selection: body.selection,
+      targetWords: body.targetWords,
     });
     // A candidate, never an applied change: the user must save explicitly.
     return { candidate };
