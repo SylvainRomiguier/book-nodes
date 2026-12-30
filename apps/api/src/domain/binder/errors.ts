@@ -23,3 +23,11 @@ export class BinderHasChildrenError extends DomainInvariantError {
     this.name = "BinderHasChildrenError";
   }
 }
+
+/** The requested AI expansion length is not a usable word target. */
+export class InvalidTargetWordsError extends DomainInvariantError {
+  constructor(detail: string) {
+    super(`Invalid target word count: ${detail}`);
+    this.name = "InvalidTargetWordsError";
+  }
+}
